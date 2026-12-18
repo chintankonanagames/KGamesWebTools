@@ -283,7 +283,7 @@ function menubarItems(n, anchor) {
       { label: 'How Unity Mode Maps To C3', icon: 'info', onClick: mappingBox },
       { label: 'Keyboard Shortcuts', icon: 'help', onClick: shortcutsBox },
       { label: 'What’s New', icon: 'sparkle', onClick: () => whatsNew() },
-      { label: 'Op Reference', icon: 'book', desc: 'Opens the full op docs in a new tab', onClick: () => window.open('../learn/index.html#ops', '_blank') }];
+      { label: 'Op Reference', icon: 'book', desc: 'Opens the full op docs in a new tab', onClick: () => window.open('../Learn/index.html#ops', '_blank') }];
   }
   return [];
 }
@@ -654,7 +654,7 @@ function compHead(o) {
 function helpPop(anchor, name) {
   closePop();
   const box = h('div', { class: 'pop', style: { width: '380px', maxHeight: '70vh', overflow: 'auto', padding: '4px 12px 12px' } });
-  box.append(h('div', { style: { display: 'flex', justifyContent: 'flex-end', padding: '4px 0 0' } }, h('button', { class: 'u-link', onclick: () => window.open('../learn/index.html#op-' + name, '_blank') }, 'Open full reference ↗')));
+  box.append(h('div', { style: { display: 'flex', justifyContent: 'flex-end', padding: '4px 0 0' } }, h('button', { class: 'u-link', onclick: () => window.open('../Learn/index.html#op-' + name, '_blank') }, 'Open full reference ↗')));
   const doc = h('div', { class: 'u-doc', style: { padding: 0 } }); box.append(doc); opDoc(doc, name);
   placePop(box, anchor); popEl = box;
 }
@@ -739,7 +739,7 @@ function compMenu(anchor, ref) {
     { label: 'Duplicate', icon: 'copy', hint: MOD + 'D', onClick: () => duplicateSel(ref) },
     { label: a.disabled ? 'Enable' : 'Disable', icon: a.disabled ? 'eye' : 'eyeoff', onClick: () => mutate(() => { if (a.disabled) delete a.disabled; else a.disabled = true; }) },
     info ? 'sep' : null,
-    info ? { label: 'Op Reference', icon: 'book', onClick: () => window.open('../learn/index.html#op-' + info.n, '_blank') } : null,
+    info ? { label: 'Op Reference', icon: 'book', onClick: () => window.open('../Learn/index.html#op-' + info.n, '_blank') } : null,
     info ? { label: 'Show In Project', icon: 'folder', onClick: () => { U.pf = 'ops'; showBottom('project'); selectAsset({ type: 'op', name: info.n }); } } : null,
   ].filter(Boolean));
 }

@@ -1,0 +1,14 @@
+# macOS / Windows clutter
+.DS_Store
+Thumbs.db
+
+# Packed copies (share these from Slack or Drive instead)
+*.zip
+*.c3p
+
+# Google service-account key files for the C3 Unpacker's Drive download. Never commit these:
+# anyone with the file can read everything shared with that account.
+*service-account*.json
+*serviceaccount*.json
+*-key.json
+*_key.json

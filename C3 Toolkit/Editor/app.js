@@ -1,7 +1,7 @@
 /* C3 Studio — a code-style editor for Construct 3 event sheets (unzipped .c3p folders).
    Reads project.c3proj + eventSheets/objectTypes/families, renders each sheet as readable
    WHEN / IF / ELSE / FUNCTION blocks, edits in place and writes the JSON back with tabs,
-   byte-compatible with what Construct saves. Op docs come from ../learn/ops.js (window.OPS). */
+   byte-compatible with what Construct saves. Op docs come from ../Learn/ops.js (window.OPS). */
 'use strict';
 
 /* =========================================================================================
@@ -1945,7 +1945,7 @@ document.addEventListener('DOMContentLoaded', function boot() {
   const th = localStorage.getItem('c3s.theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   document.documentElement.dataset.theme = th;
   document.documentElement.dataset.skin = S.layout === 'unity' ? 'unity' : '';
-  if (!OPS.length) setTimeout(() => toast('Op reference (../learn/ops.js) did not load — op docs are off', { err: true }), 400);
+  if (!OPS.length) setTimeout(() => toast('Op reference (../Learn/ops.js) did not load — op docs are off', { err: true }), 400);
   loadRecents();
   const u = new URLSearchParams(location.search).get('project');
   if (u) loadFromUrl(u).then(openProject).catch(e => { renderWelcome(); toast(e.message, { err: true }); });
