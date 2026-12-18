@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "C3 Template Board",
+  "version": "1.1.0",
+  "description": "Marks the Construct 3 project you open as yours on the team's template board, and warns you when someone else is on it.",
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "action": {
+    "default_title": "C3 Template Board",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" }
+  },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["storage", "alarms", "notifications", "scripting"],
+  "host_permissions": [
+    "https://editor.construct.net/*",
+    "https://c3board-default-rtdb.firebaseio.com/*"
+  ],
+  "content_scripts": [
+    { "matches": ["https://editor.construct.net/*"], "js": ["content.js"], "run_at": "document_idle" }
+  ]
+}

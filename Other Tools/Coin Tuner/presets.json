@@ -1,0 +1,1613 @@
+[
+ {
+  "name": "CoinsFromBucket",
+  "key": "coin",
+  "cfg": {
+   "rewardKey": "coin3d",
+   "autoFindRewardDestination": 1,
+   "rewardDestinationTargetName": "UI_SC_Target",
+   "targetIsMovingObject": false,
+   "moveScoreRootWithCloudRadius": 1,
+   "moveCloudWithCloudRadius": 1,
+   "bursts": [
+    {
+     "startTime": 0.04,
+     "count": 16,
+     "cycles": 1,
+     "interval": 0
+    }
+   ],
+   "spawnScaleFrom": 0.2,
+   "spawnScaleDuration": 0.15,
+   "spawnScaleEase": "OutBack",
+   "spawnHoldTime": 0,
+   "baseSortingOrder": 0,
+   "scaleBySortingMin": 0.9,
+   "scaleBySortingMax": 1.1,
+   "scaleInner": 1.1,
+   "scaleOuter": 0.9,
+   "cloudShape": "Circle",
+   "cloudRadius": 1.2,
+   "cloudRadiusByCount": [
+    [
+     25,
+     1.2000148,
+     0.025026936,
+     0.025026936
+    ],
+    [
+     45,
+     1.7005535,
+     0.025026936,
+     0.010659334
+    ],
+    [
+     120,
+     2.5000036,
+     0.010659334,
+     0.010659334
+    ]
+   ],
+   "startFillFraction": 0.5,
+   "evenCloudSpread": false,
+   "cloudCenterBias": 0.173,
+   "flyToCloudMin": 0.2,
+   "flyToCloudMax": 0.4,
+   "flyToCloudEase": "OutQuad",
+   "bobAmplitude": 0.1,
+   "bobDurationMin": 0.2,
+   "bobDurationMax": 0.4,
+   "bobEase": "InOutSine",
+   "driftAmplitude": 0.1,
+   "driftDurationMin": 1.2,
+   "driftDurationMax": 3,
+   "simulateGravity": true,
+   "gravityCarry": 0.15,
+   "gravityOverTime": [
+    [
+     0,
+     -0.000452952,
+     8.969379e-07,
+     8.969379e-07
+    ],
+    [
+     1,
+     2.5000005,
+     0.017789891,
+     0.017789891
+    ]
+   ],
+   "gravityDrag": 0.9,
+   "gravityMaxOffset": 0.8,
+   "cashoutOnCloudArrival": false,
+   "cashoutDelay": 0.75,
+   "cashoutStagger": 0.015,
+   "cashoutStaggerDecay": 0.927,
+   "cashoutClosestFirst": false,
+   "cashoutCenterFirst": true,
+   "cashoutOrderJitter": 0.129,
+   "cashoutMaxTime": 1.8,
+   "cashoutFlyMin": 0.2,
+   "cashoutFlyMax": 0.4,
+   "cashoutEase": "InBack",
+   "cashoutEndScale": 0.9,
+   "singleRewardUntilCashout": false,
+   "vanishTowardTarget": true,
+   "vanishTravelDistance": 0,
+   "vanishEndScale": 1,
+   "vanishBrightnessCurve": [
+    [
+     0.15,
+     1,
+     19.716045,
+     19.716045
+    ],
+    [
+     0.47835433,
+     1.3673748,
+     -2.4060068,
+     -2.4060068
+    ],
+    [
+     0.7283374,
+     1.0175881,
+     -0.07405788,
+     -0.07405788
+    ],
+    [
+     1,
+     1.0000114,
+     -0.41216448,
+     -0.41216448
+    ]
+   ],
+   "vanishAlphaCurve": [
+    [
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     0.7,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     -4.200974,
+     -4.200974
+    ]
+   ],
+   "vanishTimeJitter": 0.392,
+   "vanishEase": "InQuad",
+   "destinationParticleStopDelay": 0.15,
+   "deathParticleChance": 0.4,
+   "deathParticleCount": 1,
+   "deathParticleTimeOffset": -0.15,
+   "deathParticleInheritVelocity": 1,
+   "movingTargetMaxSpeed": 0,
+   "movingTargetMaxLifetime": 0,
+   "movingTargetFullFlightDistance": 0,
+   "movingTargetNoiseAmplitude": 0,
+   "movingTargetNoiseFrequency": 1.5,
+   "orientRewardToMovement": false,
+   "movingTargetMaxStretch": 1,
+   "movingTargetStretchAtSpeed": 10,
+   "orientCloudToTarget": false,
+   "useSpawnAnimatorTrigger": 0,
+   "spawnTriggerParameter": "Do",
+   "spawnTriggerFirstRewardOnly": 0,
+   "onLastRewardTrigger": "OnLastCoin",
+   "onLastRewardDelay": 0.5
+  },
+  "hasDest": true,
+  "hasDeath": true,
+  "anchors": {
+   "spawnPoint": [
+    0.0,
+    0.0
+   ],
+   "cloudCenter": [
+    0.0,
+    2.0
+   ]
+  }
+ },
+ {
+  "name": "ChargeFromPegs",
+  "key": "charge",
+  "cfg": {
+   "rewardKey": "charge",
+   "autoFindRewardDestination": 1,
+   "rewardDestinationTargetName": "Ball",
+   "targetIsMovingObject": true,
+   "moveScoreRootWithCloudRadius": 0,
+   "moveCloudWithCloudRadius": 0,
+   "bursts": [
+    {
+     "startTime": 0,
+     "count": 3,
+     "cycles": 1,
+     "interval": 0.08
+    }
+   ],
+   "spawnScaleFrom": 1,
+   "spawnScaleDuration": 0,
+   "spawnScaleEase": "OutQuart",
+   "spawnHoldTime": 0,
+   "baseSortingOrder": 0,
+   "scaleBySortingMin": 1,
+   "scaleBySortingMax": 1,
+   "scaleInner": 1,
+   "scaleOuter": 1,
+   "cloudShape": "Ring",
+   "cloudRadius": 0.45,
+   "cloudRadiusByCount": [],
+   "startFillFraction": 1,
+   "evenCloudSpread": false,
+   "cloudCenterBias": 0,
+   "flyToCloudMin": 0.07,
+   "flyToCloudMax": 0.2,
+   "flyToCloudEase": "OutQuad",
+   "bobAmplitude": 0,
+   "bobDurationMin": 0.2,
+   "bobDurationMax": 0.4,
+   "bobEase": "InOutSine",
+   "driftAmplitude": 0,
+   "driftDurationMin": 0.2,
+   "driftDurationMax": 0.4,
+   "simulateGravity": false,
+   "gravityCarry": 0.15,
+   "gravityOverTime": [
+    [
+     0,
+     0.2,
+     0,
+     0
+    ],
+    [
+     3,
+     1,
+     0,
+     0
+    ]
+   ],
+   "gravityDrag": 2,
+   "gravityMaxOffset": 0.35,
+   "cashoutOnCloudArrival": false,
+   "cashoutDelay": 0.025,
+   "cashoutStagger": 0.005,
+   "cashoutStaggerDecay": 0.9,
+   "cashoutClosestFirst": false,
+   "cashoutCenterFirst": false,
+   "cashoutOrderJitter": 0.3,
+   "cashoutMaxTime": 0,
+   "cashoutFlyMin": 0.3,
+   "cashoutFlyMax": 1.25,
+   "cashoutEase": "InSine",
+   "cashoutEndScale": 1,
+   "singleRewardUntilCashout": false,
+   "vanishTowardTarget": false,
+   "vanishTravelDistance": 1,
+   "vanishEndScale": 1.5,
+   "vanishBrightnessCurve": [
+    [
+     0,
+     1,
+     4,
+     4
+    ],
+    [
+     1,
+     3,
+     0,
+     0
+    ]
+   ],
+   "vanishAlphaCurve": [
+    [
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     0.7,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0
+    ]
+   ],
+   "vanishTimeJitter": 0.25,
+   "vanishEase": "OutQuad",
+   "destinationParticleStopDelay": 0.25,
+   "deathParticleChance": 1,
+   "deathParticleCount": 1,
+   "deathParticleTimeOffset": 0,
+   "deathParticleInheritVelocity": 0,
+   "movingTargetMaxSpeed": 12,
+   "movingTargetMaxLifetime": 1.5,
+   "movingTargetFullFlightDistance": 5,
+   "movingTargetNoiseAmplitude": 0.4,
+   "movingTargetNoiseFrequency": 1.5,
+   "orientRewardToMovement": true,
+   "movingTargetMaxStretch": 1.5,
+   "movingTargetStretchAtSpeed": 10,
+   "orientCloudToTarget": true,
+   "useSpawnAnimatorTrigger": 0,
+   "spawnTriggerParameter": "Do",
+   "spawnTriggerFirstRewardOnly": 0,
+   "onLastRewardTrigger": "OnLastCoin",
+   "onLastRewardDelay": 0.5
+  },
+  "hasDest": false,
+  "hasDeath": false,
+  "anchors": {
+   "spawnPoint": [
+    0.0,
+    0.0
+   ],
+   "cloudCenter": [
+    0.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "name": "DrummerCoins",
+  "key": "drummer_coin",
+  "cfg": {
+   "rewardKey": "drummer_coin",
+   "autoFindRewardDestination": 0,
+   "rewardDestinationTargetName": "UI_SC_Target",
+   "targetIsMovingObject": false,
+   "moveScoreRootWithCloudRadius": 0,
+   "moveCloudWithCloudRadius": 0,
+   "bursts": [
+    {
+     "startTime": 0.9,
+     "count": 4,
+     "cycles": 1,
+     "interval": 0
+    },
+    {
+     "startTime": 0.9,
+     "count": 6,
+     "cycles": 1,
+     "interval": 0
+    },
+    {
+     "startTime": 1.2,
+     "count": 10,
+     "cycles": 1,
+     "interval": 0
+    },
+    {
+     "startTime": 1.2,
+     "count": 14,
+     "cycles": 1,
+     "interval": 0
+    },
+    {
+     "startTime": 2.2,
+     "count": 4,
+     "cycles": 1,
+     "interval": 0
+    },
+    {
+     "startTime": 2.5,
+     "count": 10,
+     "cycles": 1,
+     "interval": 0
+    },
+    {
+     "startTime": 3.4,
+     "count": 14,
+     "cycles": 3,
+     "interval": 0.3
+    },
+    {
+     "startTime": 3.55,
+     "count": 6,
+     "cycles": 3,
+     "interval": 0.3
+    },
+    {
+     "startTime": 4.2,
+     "count": 12,
+     "cycles": 1,
+     "interval": 0
+    },
+    {
+     "startTime": 4.2,
+     "count": 8,
+     "cycles": 1,
+     "interval": 0.2
+    },
+    {
+     "startTime": 4.4,
+     "count": 14,
+     "cycles": 1,
+     "interval": 0
+    },
+    {
+     "startTime": 4.4,
+     "count": 18,
+     "cycles": 1,
+     "interval": 0
+    }
+   ],
+   "spawnScaleFrom": 0.3,
+   "spawnScaleDuration": 0.2,
+   "spawnScaleEase": "OutBack",
+   "spawnHoldTime": 0,
+   "baseSortingOrder": 500,
+   "scaleBySortingMin": 0.9,
+   "scaleBySortingMax": 1.1,
+   "scaleInner": 1.1,
+   "scaleOuter": 0.9,
+   "cloudShape": "Circle",
+   "cloudRadius": 4.2,
+   "cloudRadiusByCount": [],
+   "startFillFraction": 0.4,
+   "evenCloudSpread": true,
+   "cloudCenterBias": 1,
+   "flyToCloudMin": 0.4,
+   "flyToCloudMax": 1.2,
+   "flyToCloudEase": "OutSine",
+   "bobAmplitude": 0.25,
+   "bobDurationMin": 0.6,
+   "bobDurationMax": 1,
+   "bobEase": "InOutSine",
+   "driftAmplitude": 0.1,
+   "driftDurationMin": 1.2,
+   "driftDurationMax": 2,
+   "simulateGravity": false,
+   "gravityCarry": 0.15,
+   "gravityOverTime": [
+    [
+     0,
+     0.2,
+     0,
+     0
+    ],
+    [
+     3,
+     1,
+     0,
+     0
+    ]
+   ],
+   "gravityDrag": 2,
+   "gravityMaxOffset": 0.35,
+   "cashoutOnCloudArrival": false,
+   "cashoutDelay": 4.3,
+   "cashoutStagger": 0.015,
+   "cashoutStaggerDecay": 0.985,
+   "cashoutClosestFirst": false,
+   "cashoutCenterFirst": true,
+   "cashoutOrderJitter": 0.709,
+   "cashoutMaxTime": 0.9,
+   "cashoutFlyMin": 0.15,
+   "cashoutFlyMax": 0.2,
+   "cashoutEase": "InQuint",
+   "cashoutEndScale": 0.9,
+   "singleRewardUntilCashout": false,
+   "vanishTowardTarget": true,
+   "vanishTravelDistance": 0,
+   "vanishEndScale": 1,
+   "vanishBrightnessCurve": [
+    [
+     0.15,
+     1,
+     19.716045,
+     19.716045
+    ],
+    [
+     0.47835433,
+     1.3673748,
+     -2.4060068,
+     -2.4060068
+    ],
+    [
+     0.7283374,
+     1.0175881,
+     -0.07405788,
+     -0.07405788
+    ],
+    [
+     1,
+     1.0000114,
+     -0.41216448,
+     -0.41216448
+    ]
+   ],
+   "vanishAlphaCurve": [
+    [
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     0.7,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     -4.200974,
+     -4.200974
+    ]
+   ],
+   "vanishTimeJitter": 0.606,
+   "vanishEase": "InQuad",
+   "destinationParticleStopDelay": 0.15,
+   "deathParticleChance": 0.4,
+   "deathParticleCount": 1,
+   "deathParticleTimeOffset": -0.15,
+   "deathParticleInheritVelocity": 0,
+   "movingTargetMaxSpeed": 0,
+   "movingTargetMaxLifetime": 0,
+   "movingTargetFullFlightDistance": 0,
+   "movingTargetNoiseAmplitude": 0,
+   "movingTargetNoiseFrequency": 1.5,
+   "orientRewardToMovement": false,
+   "movingTargetMaxStretch": 1,
+   "movingTargetStretchAtSpeed": 10,
+   "orientCloudToTarget": false,
+   "useSpawnAnimatorTrigger": 0,
+   "spawnTriggerParameter": "Do",
+   "spawnTriggerFirstRewardOnly": 0,
+   "onLastRewardTrigger": "OnLastReward",
+   "onLastRewardDelay": 0.5
+  },
+  "hasDest": true,
+  "hasDeath": true,
+  "anchors": {
+   "spawnPoint": [
+    0.0,
+    0.8
+   ],
+   "cloudCenter": [
+    0.0,
+    10.529
+   ]
+  }
+ },
+ {
+  "name": "LTCFromBumper",
+  "key": "bumper_coin",
+  "cfg": {
+   "rewardKey": "bumper_coin_2",
+   "autoFindRewardDestination": 1,
+   "rewardDestinationTargetName": "UI_SC_Target",
+   "targetIsMovingObject": false,
+   "moveScoreRootWithCloudRadius": 0,
+   "moveCloudWithCloudRadius": 0,
+   "bursts": [
+    {
+     "startTime": 0,
+     "count": 3,
+     "cycles": 5,
+     "interval": 0
+    }
+   ],
+   "spawnScaleFrom": 0.2,
+   "spawnScaleDuration": 0.15,
+   "spawnScaleEase": "OutBack",
+   "spawnHoldTime": 0.3,
+   "baseSortingOrder": 0,
+   "scaleBySortingMin": 1,
+   "scaleBySortingMax": 1,
+   "scaleInner": 1,
+   "scaleOuter": 1,
+   "cloudShape": "Circle",
+   "cloudRadius": 1.5,
+   "cloudRadiusByCount": [],
+   "startFillFraction": 0.5,
+   "evenCloudSpread": false,
+   "cloudCenterBias": 0,
+   "flyToCloudMin": 0.2,
+   "flyToCloudMax": 0.4,
+   "flyToCloudEase": "OutSine",
+   "bobAmplitude": 0.2,
+   "bobDurationMin": 0.2,
+   "bobDurationMax": 0.4,
+   "bobEase": "InOutSine",
+   "driftAmplitude": 0.1,
+   "driftDurationMin": 1.2,
+   "driftDurationMax": 3,
+   "simulateGravity": false,
+   "gravityCarry": 0.15,
+   "gravityOverTime": [
+    [
+     0,
+     0.2,
+     0,
+     0
+    ],
+    [
+     3,
+     1,
+     0,
+     0
+    ]
+   ],
+   "gravityDrag": 2,
+   "gravityMaxOffset": 0.35,
+   "cashoutOnCloudArrival": false,
+   "cashoutDelay": 0.75,
+   "cashoutStagger": 0.3,
+   "cashoutStaggerDecay": 0.9,
+   "cashoutClosestFirst": false,
+   "cashoutCenterFirst": false,
+   "cashoutOrderJitter": 0.3,
+   "cashoutMaxTime": 1,
+   "cashoutFlyMin": 2,
+   "cashoutFlyMax": 2,
+   "cashoutEase": "InBack",
+   "cashoutEndScale": 0.4,
+   "singleRewardUntilCashout": true,
+   "vanishTowardTarget": false,
+   "vanishTravelDistance": 1,
+   "vanishEndScale": 1.5,
+   "vanishBrightnessCurve": [
+    [
+     0,
+     1,
+     4,
+     4
+    ],
+    [
+     1,
+     3,
+     0,
+     0
+    ]
+   ],
+   "vanishAlphaCurve": [
+    [
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     0.7,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0
+    ]
+   ],
+   "vanishTimeJitter": 0.25,
+   "vanishEase": "OutQuad",
+   "destinationParticleStopDelay": 0.15,
+   "deathParticleChance": 1,
+   "deathParticleCount": 1,
+   "deathParticleTimeOffset": 0,
+   "deathParticleInheritVelocity": 0,
+   "movingTargetMaxSpeed": 0,
+   "movingTargetMaxLifetime": 0,
+   "movingTargetFullFlightDistance": 0,
+   "movingTargetNoiseAmplitude": 0,
+   "movingTargetNoiseFrequency": 1.5,
+   "orientRewardToMovement": false,
+   "movingTargetMaxStretch": 1,
+   "movingTargetStretchAtSpeed": 10,
+   "orientCloudToTarget": false,
+   "useSpawnAnimatorTrigger": 0,
+   "spawnTriggerParameter": "Do",
+   "spawnTriggerFirstRewardOnly": 0,
+   "onLastRewardTrigger": "OnLastCoin",
+   "onLastRewardDelay": 0.5
+  },
+  "hasDest": true,
+  "hasDeath": false,
+  "anchors": {
+   "spawnPoint": [
+    0.0,
+    0.0
+   ],
+   "cloudCenter": [
+    0.0,
+    1.73
+   ]
+  }
+ },
+ {
+  "name": "LTCFromBumperBlue",
+  "key": "bumper_coin_blue",
+  "cfg": {
+   "rewardKey": "bumper_coin_blue",
+   "autoFindRewardDestination": 1,
+   "rewardDestinationTargetName": "UI_SC_Target",
+   "targetIsMovingObject": false,
+   "moveScoreRootWithCloudRadius": 0,
+   "moveCloudWithCloudRadius": 0,
+   "bursts": [
+    {
+     "startTime": 0,
+     "count": 3,
+     "cycles": 5,
+     "interval": 0
+    }
+   ],
+   "spawnScaleFrom": 0.2,
+   "spawnScaleDuration": 0.15,
+   "spawnScaleEase": "OutBack",
+   "spawnHoldTime": 0,
+   "baseSortingOrder": 0,
+   "scaleBySortingMin": 1,
+   "scaleBySortingMax": 1,
+   "scaleInner": 1,
+   "scaleOuter": 1,
+   "cloudShape": "Circle",
+   "cloudRadius": 1.5,
+   "cloudRadiusByCount": [],
+   "startFillFraction": 0.5,
+   "evenCloudSpread": false,
+   "cloudCenterBias": 0,
+   "flyToCloudMin": 0.2,
+   "flyToCloudMax": 0.4,
+   "flyToCloudEase": "InOutSine",
+   "bobAmplitude": 0,
+   "bobDurationMin": 0.2,
+   "bobDurationMax": 0.4,
+   "bobEase": "InOutSine",
+   "driftAmplitude": 0,
+   "driftDurationMin": 1.2,
+   "driftDurationMax": 3,
+   "simulateGravity": false,
+   "gravityCarry": 0.15,
+   "gravityOverTime": [
+    [
+     0,
+     0.5,
+     0,
+     0
+    ],
+    [
+     2,
+     2,
+     0,
+     0
+    ]
+   ],
+   "gravityDrag": 2,
+   "gravityMaxOffset": 0.35,
+   "cashoutOnCloudArrival": false,
+   "cashoutDelay": 0.75,
+   "cashoutStagger": 0.3,
+   "cashoutStaggerDecay": 0.9,
+   "cashoutClosestFirst": false,
+   "cashoutCenterFirst": false,
+   "cashoutOrderJitter": 0.3,
+   "cashoutMaxTime": 1,
+   "cashoutFlyMin": 2,
+   "cashoutFlyMax": 2,
+   "cashoutEase": "InBack",
+   "cashoutEndScale": 0.4,
+   "singleRewardUntilCashout": true,
+   "vanishTowardTarget": false,
+   "vanishTravelDistance": 1,
+   "vanishEndScale": 1.5,
+   "vanishBrightnessCurve": [
+    [
+     0,
+     1,
+     4,
+     4
+    ],
+    [
+     1,
+     3,
+     0,
+     0
+    ]
+   ],
+   "vanishAlphaCurve": [
+    [
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     0.7,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0
+    ]
+   ],
+   "vanishTimeJitter": 0.25,
+   "vanishEase": "OutQuad",
+   "destinationParticleStopDelay": 0.15,
+   "deathParticleChance": 1,
+   "deathParticleCount": 1,
+   "deathParticleTimeOffset": 0,
+   "deathParticleInheritVelocity": 0,
+   "movingTargetMaxSpeed": 0,
+   "movingTargetMaxLifetime": 0,
+   "movingTargetFullFlightDistance": 0,
+   "movingTargetNoiseAmplitude": 0,
+   "movingTargetNoiseFrequency": 1.5,
+   "orientRewardToMovement": false,
+   "movingTargetMaxStretch": 1,
+   "movingTargetStretchAtSpeed": 10,
+   "orientCloudToTarget": false,
+   "useSpawnAnimatorTrigger": 1,
+   "spawnTriggerParameter": "Do",
+   "spawnTriggerFirstRewardOnly": 1,
+   "onLastRewardTrigger": "OnLastCoin",
+   "onLastRewardDelay": 0.5
+  },
+  "hasDest": true,
+  "hasDeath": false,
+  "anchors": {
+   "spawnPoint": [
+    0.0,
+    0.0
+   ],
+   "cloudCenter": [
+    0.0,
+    1.73
+   ]
+  }
+ },
+ {
+  "name": "LTCFromBumperPurple",
+  "key": "bumper_coin_purple",
+  "cfg": {
+   "rewardKey": "bumper_coin_purple",
+   "autoFindRewardDestination": 1,
+   "rewardDestinationTargetName": "UI_SC_Target",
+   "targetIsMovingObject": false,
+   "moveScoreRootWithCloudRadius": 0,
+   "moveCloudWithCloudRadius": 0,
+   "bursts": [
+    {
+     "startTime": 0,
+     "count": 3,
+     "cycles": 5,
+     "interval": 0
+    }
+   ],
+   "spawnScaleFrom": 0.2,
+   "spawnScaleDuration": 0.15,
+   "spawnScaleEase": "OutBack",
+   "spawnHoldTime": 0,
+   "baseSortingOrder": 0,
+   "scaleBySortingMin": 1,
+   "scaleBySortingMax": 1,
+   "scaleInner": 1,
+   "scaleOuter": 1,
+   "cloudShape": "Circle",
+   "cloudRadius": 1.5,
+   "cloudRadiusByCount": [],
+   "startFillFraction": 0.5,
+   "evenCloudSpread": false,
+   "cloudCenterBias": 0,
+   "flyToCloudMin": 0.2,
+   "flyToCloudMax": 0.4,
+   "flyToCloudEase": "InOutSine",
+   "bobAmplitude": 0,
+   "bobDurationMin": 0.2,
+   "bobDurationMax": 0.4,
+   "bobEase": "InOutSine",
+   "driftAmplitude": 0,
+   "driftDurationMin": 1.2,
+   "driftDurationMax": 3,
+   "simulateGravity": false,
+   "gravityCarry": 0.15,
+   "gravityOverTime": [
+    [
+     0,
+     0.5,
+     0,
+     0
+    ],
+    [
+     2,
+     2,
+     0,
+     0
+    ]
+   ],
+   "gravityDrag": 2,
+   "gravityMaxOffset": 0.35,
+   "cashoutOnCloudArrival": false,
+   "cashoutDelay": 0.75,
+   "cashoutStagger": 0.3,
+   "cashoutStaggerDecay": 0.9,
+   "cashoutClosestFirst": false,
+   "cashoutCenterFirst": false,
+   "cashoutOrderJitter": 0.3,
+   "cashoutMaxTime": 1,
+   "cashoutFlyMin": 2,
+   "cashoutFlyMax": 2,
+   "cashoutEase": "InBack",
+   "cashoutEndScale": 0.4,
+   "singleRewardUntilCashout": true,
+   "vanishTowardTarget": false,
+   "vanishTravelDistance": 1,
+   "vanishEndScale": 1.5,
+   "vanishBrightnessCurve": [
+    [
+     0,
+     1,
+     4,
+     4
+    ],
+    [
+     1,
+     3,
+     0,
+     0
+    ]
+   ],
+   "vanishAlphaCurve": [
+    [
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     0.7,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0
+    ]
+   ],
+   "vanishTimeJitter": 0.25,
+   "vanishEase": "OutQuad",
+   "destinationParticleStopDelay": 0.15,
+   "deathParticleChance": 1,
+   "deathParticleCount": 1,
+   "deathParticleTimeOffset": 0,
+   "deathParticleInheritVelocity": 0,
+   "movingTargetMaxSpeed": 0,
+   "movingTargetMaxLifetime": 0,
+   "movingTargetFullFlightDistance": 0,
+   "movingTargetNoiseAmplitude": 0,
+   "movingTargetNoiseFrequency": 1.5,
+   "orientRewardToMovement": false,
+   "movingTargetMaxStretch": 1,
+   "movingTargetStretchAtSpeed": 10,
+   "orientCloudToTarget": false,
+   "useSpawnAnimatorTrigger": 1,
+   "spawnTriggerParameter": "Do",
+   "spawnTriggerFirstRewardOnly": 1,
+   "onLastRewardTrigger": "OnLastCoin",
+   "onLastRewardDelay": 0.5
+  },
+  "hasDest": true,
+  "hasDeath": false,
+  "anchors": {
+   "spawnPoint": [
+    0.0,
+    0.0
+   ],
+   "cloudCenter": [
+    0.0,
+    1.73
+   ]
+  }
+ },
+ {
+  "name": "ShieldsFromPeg",
+  "key": "shield",
+  "cfg": {
+   "rewardKey": "shield",
+   "autoFindRewardDestination": 1,
+   "rewardDestinationTargetName": "UI_SC_Target",
+   "targetIsMovingObject": false,
+   "moveScoreRootWithCloudRadius": 0,
+   "moveCloudWithCloudRadius": 0,
+   "bursts": [
+    {
+     "startTime": 0,
+     "count": 3,
+     "cycles": 5,
+     "interval": 0
+    }
+   ],
+   "spawnScaleFrom": 0.2,
+   "spawnScaleDuration": 0.15,
+   "spawnScaleEase": "OutBack",
+   "spawnHoldTime": 0,
+   "baseSortingOrder": 0,
+   "scaleBySortingMin": 1,
+   "scaleBySortingMax": 1,
+   "scaleInner": 1,
+   "scaleOuter": 1,
+   "cloudShape": "Circle",
+   "cloudRadius": 1.5,
+   "cloudRadiusByCount": [],
+   "startFillFraction": 0.5,
+   "evenCloudSpread": false,
+   "cloudCenterBias": 0,
+   "flyToCloudMin": 0.2,
+   "flyToCloudMax": 0.4,
+   "flyToCloudEase": "OutSine",
+   "bobAmplitude": 0.1,
+   "bobDurationMin": 0.2,
+   "bobDurationMax": 0.4,
+   "bobEase": "InOutSine",
+   "driftAmplitude": 0.1,
+   "driftDurationMin": 1.2,
+   "driftDurationMax": 3,
+   "simulateGravity": false,
+   "gravityCarry": 0.15,
+   "gravityOverTime": [
+    [
+     0,
+     0.2,
+     0,
+     0
+    ],
+    [
+     3,
+     1,
+     0,
+     0
+    ]
+   ],
+   "gravityDrag": 2,
+   "gravityMaxOffset": 0.35,
+   "cashoutOnCloudArrival": false,
+   "cashoutDelay": 1,
+   "cashoutStagger": 0.03,
+   "cashoutStaggerDecay": 0.9,
+   "cashoutClosestFirst": false,
+   "cashoutCenterFirst": false,
+   "cashoutOrderJitter": 0.3,
+   "cashoutMaxTime": 0,
+   "cashoutFlyMin": 0.5,
+   "cashoutFlyMax": 0.5,
+   "cashoutEase": "InBack",
+   "cashoutEndScale": 1,
+   "singleRewardUntilCashout": false,
+   "vanishTowardTarget": false,
+   "vanishTravelDistance": 1,
+   "vanishEndScale": 1.5,
+   "vanishBrightnessCurve": [
+    [
+     0,
+     1,
+     4,
+     4
+    ],
+    [
+     1,
+     3,
+     0,
+     0
+    ]
+   ],
+   "vanishAlphaCurve": [
+    [
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     0.7,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0
+    ]
+   ],
+   "vanishTimeJitter": 0.25,
+   "vanishEase": "OutQuad",
+   "destinationParticleStopDelay": 0.15,
+   "deathParticleChance": 1,
+   "deathParticleCount": 1,
+   "deathParticleTimeOffset": 0,
+   "deathParticleInheritVelocity": 0,
+   "movingTargetMaxSpeed": 0,
+   "movingTargetMaxLifetime": 0,
+   "movingTargetFullFlightDistance": 0,
+   "movingTargetNoiseAmplitude": 0,
+   "movingTargetNoiseFrequency": 1.5,
+   "orientRewardToMovement": false,
+   "movingTargetMaxStretch": 1,
+   "movingTargetStretchAtSpeed": 10,
+   "orientCloudToTarget": false,
+   "useSpawnAnimatorTrigger": 0,
+   "spawnTriggerParameter": "Do",
+   "spawnTriggerFirstRewardOnly": 0,
+   "onLastRewardTrigger": "OnLastCoin",
+   "onLastRewardDelay": 0.5
+  },
+  "hasDest": true,
+  "hasDeath": false,
+  "anchors": {
+   "spawnPoint": [
+    0.0,
+    0.0
+   ],
+   "cloudCenter": [
+    0.0,
+    2.27
+   ]
+  }
+ },
+ {
+  "name": "MoleCoins",
+  "key": "mole_coin",
+  "cfg": {
+   "rewardKey": "drummer_coin",
+   "autoFindRewardDestination": 0,
+   "rewardDestinationTargetName": "UI_SC_Target",
+   "targetIsMovingObject": false,
+   "moveScoreRootWithCloudRadius": 0,
+   "moveCloudWithCloudRadius": 0,
+   "bursts": [
+    {
+     "startTime": 0.62,
+     "count": 3,
+     "cycles": 3,
+     "interval": 0.05
+    },
+    {
+     "startTime": 0.7,
+     "count": 10,
+     "cycles": 3,
+     "interval": 0.08
+    },
+    {
+     "startTime": 0.8,
+     "count": 16,
+     "cycles": 3,
+     "interval": 0.1
+    },
+    {
+     "startTime": 0.9,
+     "count": 24,
+     "cycles": 3,
+     "interval": 0.1
+    }
+   ],
+   "spawnScaleFrom": 0.6,
+   "spawnScaleDuration": 0.15,
+   "spawnScaleEase": "InQuad",
+   "spawnHoldTime": 0,
+   "baseSortingOrder": 500,
+   "scaleBySortingMin": 0.9,
+   "scaleBySortingMax": 1.1,
+   "scaleInner": 1.1,
+   "scaleOuter": 0.9,
+   "cloudShape": "Circle",
+   "cloudRadius": 2.8,
+   "cloudRadiusByCount": [],
+   "startFillFraction": 0.4,
+   "evenCloudSpread": false,
+   "cloudCenterBias": 1,
+   "flyToCloudMin": 0.4,
+   "flyToCloudMax": 0.5,
+   "flyToCloudEase": "OutQuint",
+   "bobAmplitude": 0.25,
+   "bobDurationMin": 0.6,
+   "bobDurationMax": 1,
+   "bobEase": "InOutSine",
+   "driftAmplitude": 0.1,
+   "driftDurationMin": 1.2,
+   "driftDurationMax": 2,
+   "simulateGravity": false,
+   "gravityCarry": 0.15,
+   "gravityOverTime": [
+    [
+     0,
+     0.2,
+     0,
+     0
+    ],
+    [
+     3,
+     1,
+     0,
+     0
+    ]
+   ],
+   "gravityDrag": 2,
+   "gravityMaxOffset": 0.35,
+   "cashoutOnCloudArrival": false,
+   "cashoutDelay": 1,
+   "cashoutStagger": 0.02,
+   "cashoutStaggerDecay": 0.985,
+   "cashoutClosestFirst": false,
+   "cashoutCenterFirst": true,
+   "cashoutOrderJitter": 0.709,
+   "cashoutMaxTime": 5,
+   "cashoutFlyMin": 0.15,
+   "cashoutFlyMax": 0.2,
+   "cashoutEase": "InQuint",
+   "cashoutEndScale": 0.9,
+   "singleRewardUntilCashout": false,
+   "vanishTowardTarget": true,
+   "vanishTravelDistance": 0,
+   "vanishEndScale": 1,
+   "vanishBrightnessCurve": [
+    [
+     0.15,
+     1,
+     19.716045,
+     19.716045
+    ],
+    [
+     0.47835433,
+     1.3673748,
+     -2.4060068,
+     -2.4060068
+    ],
+    [
+     0.7283374,
+     1.0175881,
+     -0.07405788,
+     -0.07405788
+    ],
+    [
+     1,
+     1.0000114,
+     -0.41216448,
+     -0.41216448
+    ]
+   ],
+   "vanishAlphaCurve": [
+    [
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     0.7,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     -4.200974,
+     -4.200974
+    ]
+   ],
+   "vanishTimeJitter": 0.606,
+   "vanishEase": "InQuad",
+   "destinationParticleStopDelay": 0.15,
+   "deathParticleChance": 0.4,
+   "deathParticleCount": 1,
+   "deathParticleTimeOffset": -0.15,
+   "deathParticleInheritVelocity": 0,
+   "movingTargetMaxSpeed": 0,
+   "movingTargetMaxLifetime": 0,
+   "movingTargetFullFlightDistance": 0,
+   "movingTargetNoiseAmplitude": 0,
+   "movingTargetNoiseFrequency": 1.5,
+   "orientRewardToMovement": false,
+   "movingTargetMaxStretch": 1,
+   "movingTargetStretchAtSpeed": 10,
+   "orientCloudToTarget": false,
+   "useSpawnAnimatorTrigger": 0,
+   "spawnTriggerParameter": "Do",
+   "spawnTriggerFirstRewardOnly": 0,
+   "onLastRewardTrigger": "OnLastReward",
+   "onLastRewardDelay": 0.5
+  },
+  "hasDest": true,
+  "hasDeath": true,
+  "anchors": {
+   "spawnPoint": [
+    0.0,
+    0.8
+   ],
+   "cloudCenter": [
+    0.0,
+    10.529
+   ]
+  }
+ },
+ {
+  "name": "CoinsWelcomeReward",
+  "key": "welcome_coinx",
+  "cfg": {
+   "rewardKey": "fullscreen_coin",
+   "autoFindRewardDestination": 1,
+   "rewardDestinationTargetName": "UI_SC_Target",
+   "targetIsMovingObject": false,
+   "moveScoreRootWithCloudRadius": 0,
+   "moveCloudWithCloudRadius": 0,
+   "bursts": [
+    {
+     "startTime": 0.2,
+     "count": 250,
+     "cycles": 1,
+     "interval": 0.05
+    }
+   ],
+   "spawnScaleFrom": 0.2,
+   "spawnScaleDuration": 0.15,
+   "spawnScaleEase": "OutBack",
+   "spawnHoldTime": 0,
+   "baseSortingOrder": 100,
+   "scaleBySortingMin": 0.9,
+   "scaleBySortingMax": 1.1,
+   "scaleInner": 0.9,
+   "scaleOuter": 1.1,
+   "cloudShape": "Circle",
+   "cloudRadius": 6,
+   "cloudRadiusByCount": [],
+   "startFillFraction": 0.5,
+   "evenCloudSpread": false,
+   "cloudCenterBias": 0,
+   "flyToCloudMin": 0.1,
+   "flyToCloudMax": 0.3,
+   "flyToCloudEase": "OutSine",
+   "bobAmplitude": 0.2,
+   "bobDurationMin": 0.3,
+   "bobDurationMax": 0.6,
+   "bobEase": "InOutSine",
+   "driftAmplitude": 0.1,
+   "driftDurationMin": 1.2,
+   "driftDurationMax": 3,
+   "simulateGravity": false,
+   "gravityCarry": 0.15,
+   "gravityOverTime": [
+    [
+     0,
+     0.2,
+     0,
+     0
+    ],
+    [
+     3,
+     1,
+     0,
+     0
+    ]
+   ],
+   "gravityDrag": 2,
+   "gravityMaxOffset": 0.35,
+   "cashoutOnCloudArrival": false,
+   "cashoutDelay": 0.15,
+   "cashoutStagger": 0.03,
+   "cashoutStaggerDecay": 0.925,
+   "cashoutClosestFirst": false,
+   "cashoutCenterFirst": false,
+   "cashoutOrderJitter": 0.3,
+   "cashoutMaxTime": 2,
+   "cashoutFlyMin": 0.2,
+   "cashoutFlyMax": 0.4,
+   "cashoutEase": "InBack",
+   "cashoutEndScale": 1,
+   "singleRewardUntilCashout": false,
+   "vanishTowardTarget": true,
+   "vanishTravelDistance": 0,
+   "vanishEndScale": 1,
+   "vanishBrightnessCurve": [
+    [
+     0.15,
+     1,
+     19.716045,
+     19.716045
+    ],
+    [
+     0.47835433,
+     1.3673748,
+     -2.4060068,
+     -2.4060068
+    ],
+    [
+     0.7283374,
+     1.0175881,
+     -0.07405788,
+     -0.07405788
+    ],
+    [
+     1,
+     1.0000114,
+     -0.41216448,
+     -0.41216448
+    ]
+   ],
+   "vanishAlphaCurve": [
+    [
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     0.7,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0
+    ]
+   ],
+   "vanishTimeJitter": 0.25,
+   "vanishEase": "OutQuad",
+   "destinationParticleStopDelay": 0.15,
+   "deathParticleChance": 1,
+   "deathParticleCount": 1,
+   "deathParticleTimeOffset": 0,
+   "deathParticleInheritVelocity": 0,
+   "movingTargetMaxSpeed": 0,
+   "movingTargetMaxLifetime": 0,
+   "movingTargetFullFlightDistance": 0,
+   "movingTargetNoiseAmplitude": 0,
+   "movingTargetNoiseFrequency": 1.5,
+   "orientRewardToMovement": false,
+   "movingTargetMaxStretch": 1,
+   "movingTargetStretchAtSpeed": 10,
+   "orientCloudToTarget": false,
+   "useSpawnAnimatorTrigger": 0,
+   "spawnTriggerParameter": "Do",
+   "spawnTriggerFirstRewardOnly": 0,
+   "onLastRewardTrigger": "OnLastCoin",
+   "onLastRewardDelay": 0.5
+  },
+  "hasDest": false,
+  "hasDeath": false,
+  "anchors": {
+   "spawnPoint": [
+    0.0,
+    0.0
+   ],
+   "cloudCenter": [
+    0.0,
+    2.5
+   ]
+  }
+ },
+ {
+  "name": "BallsWelcomeReward",
+  "key": "welcome_ballx",
+  "cfg": {
+   "rewardKey": "fullscreen_coin",
+   "autoFindRewardDestination": 1,
+   "rewardDestinationTargetName": "UI_SC_Target",
+   "targetIsMovingObject": false,
+   "moveScoreRootWithCloudRadius": 0,
+   "moveCloudWithCloudRadius": 0,
+   "bursts": [
+    {
+     "startTime": 0.2,
+     "count": 50,
+     "cycles": 1,
+     "interval": 0.05
+    }
+   ],
+   "spawnScaleFrom": 0.2,
+   "spawnScaleDuration": 0.15,
+   "spawnScaleEase": "OutBack",
+   "spawnHoldTime": 0,
+   "baseSortingOrder": 100,
+   "scaleBySortingMin": 0.9,
+   "scaleBySortingMax": 1.1,
+   "scaleInner": 0.9,
+   "scaleOuter": 1.1,
+   "cloudShape": "Circle",
+   "cloudRadius": 6,
+   "cloudRadiusByCount": [],
+   "startFillFraction": 0.5,
+   "evenCloudSpread": false,
+   "cloudCenterBias": 0,
+   "flyToCloudMin": 0.1,
+   "flyToCloudMax": 0.3,
+   "flyToCloudEase": "OutSine",
+   "bobAmplitude": 0.2,
+   "bobDurationMin": 0.3,
+   "bobDurationMax": 0.6,
+   "bobEase": "InOutSine",
+   "driftAmplitude": 0.1,
+   "driftDurationMin": 1.2,
+   "driftDurationMax": 3,
+   "simulateGravity": false,
+   "gravityCarry": 0.15,
+   "gravityOverTime": [
+    [
+     0,
+     0.2,
+     0,
+     0
+    ],
+    [
+     3,
+     1,
+     0,
+     0
+    ]
+   ],
+   "gravityDrag": 2,
+   "gravityMaxOffset": 0.35,
+   "cashoutOnCloudArrival": false,
+   "cashoutDelay": 0.15,
+   "cashoutStagger": 0.03,
+   "cashoutStaggerDecay": 0.925,
+   "cashoutClosestFirst": false,
+   "cashoutCenterFirst": false,
+   "cashoutOrderJitter": 0.3,
+   "cashoutMaxTime": 2,
+   "cashoutFlyMin": 0.2,
+   "cashoutFlyMax": 0.4,
+   "cashoutEase": "InBack",
+   "cashoutEndScale": 1,
+   "singleRewardUntilCashout": false,
+   "vanishTowardTarget": false,
+   "vanishTravelDistance": 1,
+   "vanishEndScale": 1.5,
+   "vanishBrightnessCurve": [
+    [
+     0,
+     1,
+     4,
+     4
+    ],
+    [
+     1,
+     3,
+     0,
+     0
+    ]
+   ],
+   "vanishAlphaCurve": [
+    [
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     0.7,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0
+    ]
+   ],
+   "vanishTimeJitter": 0.25,
+   "vanishEase": "OutQuad",
+   "destinationParticleStopDelay": 0.15,
+   "deathParticleChance": 1,
+   "deathParticleCount": 1,
+   "deathParticleTimeOffset": 0,
+   "deathParticleInheritVelocity": 0,
+   "movingTargetMaxSpeed": 0,
+   "movingTargetMaxLifetime": 0,
+   "movingTargetFullFlightDistance": 0,
+   "movingTargetNoiseAmplitude": 0,
+   "movingTargetNoiseFrequency": 1.5,
+   "orientRewardToMovement": false,
+   "movingTargetMaxStretch": 1,
+   "movingTargetStretchAtSpeed": 10,
+   "orientCloudToTarget": false,
+   "useSpawnAnimatorTrigger": 0,
+   "spawnTriggerParameter": "Do",
+   "spawnTriggerFirstRewardOnly": 0,
+   "onLastRewardTrigger": "OnLastCoin",
+   "onLastRewardDelay": 0.5
+  },
+  "hasDest": true,
+  "hasDeath": false,
+  "anchors": {
+   "spawnPoint": [
+    0.0,
+    0.0
+   ],
+   "cloudCenter": [
+    0.0,
+    1.5
+   ]
+  }
+ }
+]

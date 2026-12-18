@@ -1,0 +1,16 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "board": {
+      ".read": true,
+      ".write": true,
+      "users": {
+        "$id": { ".validate": "newData.hasChildren(['name', 'color'])" }
+      },
+      "templates": {
+        "$id": { ".validate": "newData.hasChild('name')" }
+      }
+    }
+  }
+}

@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Konona Game Manual</title>
+<meta name="claude:search" content="An interactive course and reference that explains how a Construct 3 project becomes a playable Unity level: the C3 project structure, the converter, the level JSON files, the boot and level lifecycle, and every one of the 152 data-driven ops with parameters and copyable JSON examples. Chapters run from basics to advanced, with a searchable op encyclopedia, an expression playground, a step-through of an op batch and a self-check quiz. Reads like a field manual or developer handbook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a studio handbook, calm and exact, teaches from zero
+   IDEA a printed field manual: numbered-free chapters, ruled panels, margin notes, a pipeline map on the cover
+   PICTURE the C3 → converter → JSON → Unity → screen pipeline drawn as stations with a travelling ball
+   COLOUR white, ink #121212, red #e3120b for what matters, slate #2e6f8e for structure, pale panels #e3ecf0; night #10191e
+   TYPE Source Serif 4 600 display + Inter text + JetBrains Mono code
+   LAYOUT laptop: chapter rail left, reading column right; 720px: rail becomes a top bar; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e7edf0);--mute:light-dark(#4d5862,#9db0bb);--red:light-dark(#e3120b,#ff5b50);--slate:light-dark(#2e6f8e,#74b6d6);--panel:light-dark(#e3ecf0,#172630);--rule:light-dark(#cfd9de,#2b3c47);--code:light-dark(#f3f6f8,#0a1317);--ok:light-dark(#1d7a46,#5fd08f);--hl:light-dark(#fff1c2,#3a3416)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--slate)}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,4.4vw,50px)}
+h2{font-size:28px;margin:44px 0 12px;padding-top:18px;border-top:1px solid var(--rule)}
+h3{font-size:20px;margin:28px 0 8px}
+p,li{max-width:70ch}
+code{font:14px/1.5 "JetBrains Mono",ui-monospace,monospace;background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{position:relative;margin:14px 0;background:var(--code);border:1px solid var(--rule);border-radius:8px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 "JetBrains Mono",ui-monospace,monospace}
+pre code{background:none;padding:0;font:inherit;overflow-wrap:normal}
+.k{color:var(--slate)}.s{color:light-dark(#9a3412,#f0a46a)}.n{color:light-dark(#7c3aed,#c4a7ff)}.b{color:var(--red)}
+.copy{position:absolute;top:8px;right:8px;font:600 12px Inter,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:4px 10px;min-height:30px;cursor:pointer}
+.copy:hover{border-color:var(--slate)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:12px 0}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td code{font-size:13px}
+.scroll{overflow-x:auto}
+.note{border-left:4px solid var(--slate);background:var(--panel);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.warn{border-left-color:var(--red)}
+.note p{margin:4px 0}
+.lede{font-size:18px;color:var(--mute);max-width:62ch}
+button,input,select,textarea{font:inherit;color:inherit}
+input[type=search],select,textarea{font-size:16px;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;min-height:44px}
+input:focus-visible,button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:10px 16px;min-height:44px;font-weight:600;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--rule)}
+.btn:disabled{opacity:.4;cursor:default}
+/* shell */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px max(16px,3vw);background:var(--bg);border-bottom:1px solid var(--rule)}
+.tab{background:var(--red);color:#fff;font:700 13px Inter,sans-serif;padding:6px 10px;border-radius:3px;white-space:nowrap}
+.top .t{font-family:"Source Serif 4",serif;font-weight:600;font-size:19px}
+.top .sp{flex:1}
+.prog{font-size:13px;color:var(--mute);white-space:nowrap}
+#menu{display:none}
+.shell{display:grid;grid-template-columns:270px minmax(0,1fr)}
+nav.rail{position:sticky;top:57px;height:calc(100svh - 57px);overflow-y:auto;border-right:1px solid var(--rule);padding:16px 14px 40px}
+.rail input{width:100%}
+.rail .lvl{font-size:12.5px;color:var(--mute);margin:18px 6px 6px;font-weight:600}
+.rail a{display:flex;gap:8px;align-items:center;padding:7px 8px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:14.5px;min-height:38px}
+.rail a:hover{background:var(--panel)}
+.rail a.on{background:var(--ink);color:var(--bg)}
+.rail a .d{width:16px;height:16px;flex:none;border:1.5px solid var(--rule);border-radius:50%;display:grid;place-items:center;font-size:10px}
+.rail a.done .d{background:var(--ok);border-color:var(--ok);color:#fff}
+.rail a.done .d::after{content:"✓"}
+#sres{margin-top:8px}
+#sres a{font-size:13.5px;min-height:34px}
+#sres small{color:var(--mute);margin-left:auto}
+main{padding:28px max(16px,4vw) 80px;max-width:1080px}
+.ch{display:none}.ch.on{display:block}
+.chhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;margin-bottom:6px}
+.chhead small{color:var(--mute);font-size:13px}
+.pn{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:20px;border-top:1px solid var(--rule);flex-wrap:wrap}
+.pn a{text-decoration:none;color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:10px 14px;min-height:44px;max-width:48%}
+.pn a small{display:block;color:var(--mute);font-size:12px}
+.mark{margin-top:16px}
+/* pipeline picture */
+.pipe{position:relative;margin:26px 0 8px;padding:22px 0 10px}
+.pipe ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;position:relative;z-index:1}
+.pipe li{max-width:none}
+.st{display:block;height:100%;text-decoration:none;color:var(--ink);background:var(--bg);border:1.5px solid var(--ink);border-radius:10px;padding:12px 12px 14px;transition:transform .15s}
+.st:hover{transform:translateY(-3px);border-color:var(--red)}
+.st b{display:block;font-family:"Source Serif 4",serif;font-size:18px;line-height:1.15;margin:6px 0 4px}
+.st span{font-size:13px;color:var(--mute);line-height:1.4;display:block}
+.st svg{width:44px;height:44px;display:block}
+.track{position:absolute;left:4%;right:4%;top:46px;height:4px;background:repeating-linear-gradient(90deg,var(--rule) 0 10px,transparent 10px 18px);z-index:0}
+.ball{position:absolute;top:-8px;left:0;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 18%,var(--red) 22%);box-shadow:0 2px 0 rgba(0,0,0,.25);animation:roll 7s linear infinite}
+@keyframes roll{0%{left:0}100%{left:calc(100% - 20px)}}
+@media(prefers-reduced-motion:reduce){.ball{animation:none;left:calc(100% - 20px)}.st{transition:none}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px;margin:16px 0}
+.card{border:1px solid var(--rule);border-radius:10px;padding:14px 16px;background:var(--bg)}
+.card h3{margin:0 0 6px;font-size:18px}
+.card p{margin:0;font-size:14.5px;color:var(--mute)}
+.panel{background:var(--panel);border-radius:10px;padding:16px 18px;margin:16px 0}
+/* timeline */
+.tl{list-style:none;padding:0;margin:16px 0;border-left:3px solid var(--slate)}
+.tl li{position:relative;padding:4px 0 14px 22px;max-width:none}
+.tl li::before{content:"";position:absolute;left:-8px;top:10px;width:13px;height:13px;border-radius:50%;background:var(--bg);border:3px solid var(--slate)}
+.tl li.r::before{border-color:var(--red)}
+.tl b{display:block}
+.tl span{color:var(--mute);font-size:14.5px}
+/* flow row */
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:16px 0}
+.flow div{flex:1 1 9em;border:1.5px solid var(--slate);border-radius:8px;padding:10px 12px;font-size:14px;position:relative}
+.flow div b{display:block;font-size:14.5px}
+.flow div:not(:last-child)::after{content:"→";position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--bg);color:var(--slate);font-weight:700;font-size:13px}
+/* anatomy */
+.anat{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.anat pre span[data-a]{cursor:pointer;border-radius:3px;padding:0 2px}
+.anat pre span[data-a]:hover,.anat pre span.sel{background:var(--hl)}
+.anat .exp{position:sticky;top:80px}
+/* op explorer */
+.ox{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.ox input{flex:1 1 16em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.chip{border:1px solid var(--rule);background:var(--bg);border-radius:99px;padding:6px 12px;font-size:13.5px;cursor:pointer;min-height:36px}
+.chip.on{background:var(--slate);border-color:var(--slate);color:#fff}
+.chip small{opacity:.7;margin-left:4px}
+.oplist{display:grid;gap:8px}
+.op{border:1px solid var(--rule);border-radius:10px}
+.op>button{all:unset;box-sizing:border-box;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;width:100%;padding:12px 14px;cursor:pointer;min-height:44px}
+.op>button:focus-visible{outline:3px solid var(--slate)}
+.op .nm{font:600 15px "JetBrains Mono",monospace}
+.op .sm{color:var(--mute);font-size:14px;flex:1 1 20em}
+.bd{font:600 11.5px Inter,sans-serif;border-radius:4px;padding:2px 7px;white-space:nowrap}
+.bd.g{background:var(--panel)}
+.bd.a{background:var(--red);color:#fff}
+.bd.y{border:1px solid var(--rule)}
+.op .body{display:none;padding:0 14px 14px}
+.op.open .body{display:block}
+.op.open{border-color:var(--slate)}
+.tip{font-size:14px;color:var(--red);font-weight:500}
+.cnt{font-size:13.5px;color:var(--mute)}
+/* playground */
+.pg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.pg textarea{width:100%;font:13.5px/1.5 "JetBrains Mono",monospace;min-height:260px}
+.pg input{width:100%;font:16px "JetBrains Mono",monospace;background:var(--bg);border:2px solid var(--ink);border-radius:8px;padding:12px;min-height:48px}
+.res{font:600 clamp(22px,3vw,30px) "JetBrains Mono",monospace;padding:14px 0;overflow-wrap:anywhere}
+.res small{display:block;font:500 13px Inter,sans-serif;color:var(--mute)}
+.err{color:var(--red)}
+/* stepper */
+.stp{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+.stp ol{list-style:none;margin:0;padding:0;font:13.5px/1.5 "JetBrains Mono",monospace;background:var(--code);border:1px solid var(--rule);border-radius:8px;overflow-x:auto}
+.stp ol li{padding:7px 12px;border-left:4px solid transparent;white-space:pre;max-width:none}
+.stp ol li.cur{background:var(--hl);border-left-color:var(--red)}
+.stp ol li.past{opacity:.55}
+.state{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:12px 0}
+.state dt{color:var(--mute)}.state dd{margin:0;font-weight:600}
+.ctl{display:flex;gap:8px;flex-wrap:wrap}
+/* quiz */
+.q{border:1px solid var(--rule);border-radius:10px;padding:14px 16px;margin:12px 0}
+.q p{margin:0 0 10px;font-weight:600}
+.q label{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:6px;cursor:pointer;min-height:40px}
+.q label:hover{background:var(--panel)}
+.q input{margin-top:5px;width:18px;height:18px;flex:none}
+.q .fb{font-size:14px;margin-top:6px;display:none}
+.q.ans .fb{display:block}
+.q.ok{border-color:var(--ok)}.q.no{border-color:var(--red)}
+.q.ok .fb{color:var(--ok)}.q.no .fb{color:var(--red)}
+.score{font:600 22px "Source Serif 4",serif}
+dl.gl dt{font-weight:600;margin-top:12px}dl.gl dd{margin:2px 0 0;color:var(--mute);max-width:70ch}
+@media(max-width:1000px){.pipe ol{grid-template-columns:repeat(3,minmax(0,1fr))}.track{display:none}}
+@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}#menu{display:inline-flex}nav.rail{display:none;position:fixed;inset:57px 0 0 0;height:auto;z-index:6;background:var(--bg);border:0}body.nav nav.rail{display:block}.anat,.pg,.stp{grid-template-columns:minmax(0,1fr)}.anat .exp{position:static}}
+@media(max-width:600px){.pipe ol{grid-template-columns:repeat(2,minmax(0,1fr))}.prog{display:none}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:block;border:0;padding:2px 0}.stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute)}.top .t{font-size:16px}.pn a{max-width:100%;flex:1 1 100%}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <button id="menu" class="btn alt" aria-label="Chapters">Chapters</button>
+  <span class="tab">Konona</span>
+  <span class="t">How our games work</span>
+  <span class="sp"></span>
+  <span class="prog" id="prog"></span>
+</header>
+<div class="shell">
+<nav class="rail" id="rail">
+  <input type="search" id="q" placeholder="Search ops and chapters" aria-label="Search">
+  <div id="sres"></div>
+  <div id="toc"></div>
+</nav>
+<main id="main">
+
+<!-- ===================== START ===================== -->
+<section class="ch" id="ch-start" data-t="Start here" data-l="Basics">
+  <h1>A Construct 3 project goes in. A Unity level comes out.</h1>
+  <p class="lede">Designers build each screen of the game in Construct 3. A converter turns it into three JSON files. The Unity app downloads those files and plays them by running small named instructions called <b>ops</b>. This manual teaches every step, from zero.</p>
+  <div class="pipe" aria-label="The pipeline">
+    <div class="track"><div class="ball"></div></div>
+    <ol>
+      <li><a class="st" href="#c3"><svg viewBox="0 0 44 44"><rect x="4" y="6" width="36" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="15" cy="17" r="4" fill="#e3120b"/><path d="M8 30l9-8 6 5 6-6 7 9" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><b>C3 project</b><span>Layouts, objects, families, event sheets</span></a></li>
+      <li><a class="st" href="#converter"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M22 6v6M22 32v6M6 22h6M32 22h6M11 11l4 4M29 29l4 4M11 33l4-4M29 15l4-4" stroke="currentColor" stroke-width="2.5"/><circle cx="22" cy="22" r="3" fill="#e3120b"/></svg><b>Converter</b><span>Event sheets become ops, layouts become objects</span></a></li>
+      <li><a class="st" href="#files"><svg viewBox="0 0 44 44"><path d="M10 4h16l8 8v28H10z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M15 20h14M15 26h14M15 32h9" stroke="#e3120b" stroke-width="2.5"/></svg><b>Three JSON files</b><span>Level, linkage, rules on the server</span></a></li>
+      <li><a class="st" href="#lifecycle"><svg viewBox="0 0 44 44"><path d="M22 6v20m-8-8l8 8 8-8" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="8" y="30" width="28" height="8" rx="2" fill="none" stroke="#e3120b" stroke-width="2.5"/></svg><b>Load and build</b><span>Download, create objects, wire events</span></a></li>
+      <li><a class="st" href="#ops-basics"><svg viewBox="0 0 44 44"><path d="M8 10h28M8 18h20M8 26h24M8 34h14" stroke="currentColor" stroke-width="2.5"/><path d="M33 28l6 6-6 6" fill="none" stroke="#e3120b" stroke-width="2.5"/></svg><b>Ops run</b><span>Events trigger lists of ops in batches</span></a></li>
+      <li><a class="st" href="#physics"><svg viewBox="0 0 44 44"><circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="24" cy="12" r="3" fill="currentColor"/><circle cx="36" cy="12" r="3" fill="currentColor"/><circle cx="18" cy="22" r="3" fill="currentColor"/><circle cx="30" cy="22" r="3" fill="currentColor"/><circle cx="24" cy="33" r="5" fill="#e3120b"/></svg><b>Player plays</b><span>Ball, pegs, buckets, rewards, screens</span></a></li>
+    </ol>
+  </div>
+  <h2>How to use this manual</h2>
+  <p>Chapters are ordered as a course. The first group explains the ideas; the middle group explains how ops run; the reference group (encyclopedia, recipes, pitfalls, glossary) is for looking things up while you work. Tick <b>Mark as read</b> at the bottom of each chapter to track your progress — it is saved in this browser only.</p>
+  <div class="cards">
+    <div class="card"><h3>New to all of it</h3><p>Read The big picture, The C3 project, From C3 to JSON and The three level files, in that order.</p></div>
+    <div class="card"><h3>Writing level logic</h3><p>Read How an op runs, Params and expressions, Where ops come from, then keep the Op encyclopedia open.</p></div>
+    <div class="card"><h3>Touching Unity code</h3><p>Read Boot and level lifecycle, Ball physics and Assets, windows and audio. The expert agents in <code>.claude/agents/</code> go deeper.</p></div>
+  </div>
+  <h2>The five words to learn first</h2>
+  <table class="stack"><thead><tr><th>Word</th><th>Means</th></tr></thead><tbody>
+  <tr><td><b>Level</b></td><td>One screen of the game (a machine, a build screen, an attack). Every level is three JSON files.</td></tr>
+  <tr><td><b>Object</b></td><td>Anything placed on a level: a peg, the ball, a button, a text. Each has a unique <code>id</code> and usually a prefab in an asset bundle.</td></tr>
+  <tr><td><b>Op</b></td><td>One instruction, like <code>SetActive</code> or <code>PlayAnimation</code>. Written as a small JSON object. There are 152.</td></tr>
+  <tr><td><b>Event</b></td><td>Something that happens — a click, a collision, a timer ending, the level starting. Each event runs a list of ops.</td></tr>
+  <tr><td><b>LevelProgress</b></td><td>The level's variables (score, upgrade counts, <code>tmp_</code> scratch values). Saved to the server unless they start with <code>tmp_</code>.</td></tr>
+  </tbody></table>
+</section>
+
+<!-- ===================== BIG PICTURE ===================== -->
+<section class="ch" id="ch-big-picture" data-t="The big picture" data-l="Basics">
+  <h1>Who does what</h1>
+  <p class="lede">The game is <b>data-driven</b>: the Unity app is a player that knows how to run ops, and almost all gameplay lives in level data written by designers in Construct 3.</p>
+  <div class="cards">
+    <div class="card"><h3>Construct 3</h3><p>Designers lay out each screen and write its logic as event sheets. C3 is the authoring tool and a working browser prototype.</p></div>
+    <div class="card"><h3>Converter</h3><p>Reads the C3 project and writes level, linkage and rules JSON in the shape Unity understands.</p></div>
+    <div class="card"><h3>Server and CDN</h3><p>Hosts the JSON, the asset bundles (prefabs, windows, audio packs) and player data (wallet, progress, level).</p></div>
+    <div class="card"><h3>Unity app</h3><p>Downloads and caches it all, builds objects, routes events to ops, runs physics, saves progress back.</p></div>
+  </div>
+  <h2>The game in one paragraph</h2>
+  <p>The player moves through <b>areas</b> (Inca, Farm, Cruise …). Each area has a <b>machine</b> — a pachinko-style board where a launched ball bounces through pegs and bumpers into buckets — plus a <b>build</b> screen where coins are spent on upgrades, and <b>attack</b> / <b>steal</b> moments against other players (steal runs as a slots-style minigame window). Finishing an area's upgrades advances the player to the next area.</p>
+  <p>In data terms these screens are separate levels, addressed by <b>area targets</b> so content never hard-codes ids:</p>
+  <table class="stack"><thead><tr><th>Target</th><th>Resolves to</th></tr></thead><tbody>
+  <tr><td><code>@area.machine</code></td><td>The machine of the player's current area</td></tr>
+  <tr><td><code>@area.build</code> / <code>@area.attack</code></td><td>That area's build / attack level (attack falls back to build)</td></tr>
+  <tr><td><code>@nextArea.machine</code></td><td>The next area's machine</td></tr>
+  <tr><td><code>@Inca.build</code></td><td>A specific area's build level</td></tr>
+  </tbody></table>
+  <p>They are resolved by <code>AreaFlowService</code> against <code>level-manifest.json</code> and the player level.</p>
+  <h2>Modes: one level, several faces</h2>
+  <p>A level can be loaded with a <b>mode</b> (<code>"Build"</code>, <code>"Attack"</code>). Objects whose C3 families include <code>Mode_Build</code> only show in Build mode; objects with no <code>Mode_</code> family always show. So one C3 layout can carry the build screen and the attack screen together.</p>
+  <h2>Where the code lives</h2>
+  <table class="stack"><thead><tr><th>Folder</th><th>What is inside</th></tr></thead><tbody>
+  <tr><td><code>Assets/KononaGames/Core</code></td><td>Engine-level services: state, HTTP requests, audio, windows, haptics, asset bundles, deterministic physics maths.</td></tr>
+  <tr><td><code>Assets/KononaGames/Game/Ops</code></td><td>The 152 ops, the executor, the expression language, picking.</td></tr>
+  <tr><td><code>Assets/KononaGames/Game/Commands</code></td><td>Big actions: login, load / build / clean a level, transitions.</td></tr>
+  <tr><td><code>Assets/KononaGames/Game/Construction</code></td><td>LevelContext (the live level), event bus, property applicator, area flow.</td></tr>
+  <tr><td><code>Assets/KononaGames/Game/Controllers</code></td><td>MonoBehaviours on objects: click/drag/collision detectors, ball physics body, animation helpers.</td></tr>
+  <tr><td><code>Assets/KononaGames/Game/Data/Serialization</code></td><td>C# models of the JSON: LevelData, LinkageData, RulesData, OpData.</td></tr>
+  </tbody></table>
+  <h2>Services and commands, in one minute</h2>
+  <p>Long-lived helpers are <b>services</b>, registered once and fetched anywhere. One-shot actions are <b>commands</b>, created fresh each time:</p>
+<pre><code>KService.Register(new AudioService(...));
+var audio = KService.Get&lt;AudioService&gt;();
+
+await KCommand.Create&lt;LevelLoadCommand&gt;().Execute(new LevelLoadCommandData { LevelId = "@area.machine" }, ct);</code></pre>
+  <p>Ops are the data-side cousin of commands: a level can call <code>LoadLevel</code>, which runs <code>LevelLoadCommand</code> for it.</p>
+</section>
+
+<!-- ===================== C3 ===================== -->
+<section class="ch" id="ch-c3" data-t="The C3 project" data-l="Basics">
+  <h1>Inside a C3 project folder</h1>
+  <p class="lede">Each area has two Construct 3 projects — a <b>Machine</b> and a <b>Build</b> — saved as unzipped <code>.c3p</code> folders of JSON. Designers mostly write calls to one bridge function that names Unity ops directly.</p>
+  <h2>The six live projects</h2>
+  <p>In <code>Live C3 Projects/LIVE/</code>. Zipped originals sit in <code>MAIN PROJECTS/</code>, working copies in <code>MODIFIED/</code> (named <code>Template_Chintan_C3_…</code>), and <code>C3 Unpacker/</code> has browser tools to unpack a <code>.c3p</code> and merge MODIFIED changes back into LIVE.</p>
+  <div class="scroll"><table><thead><tr><th>Project</th><th>Layouts</th><th>Event sheets</th><th>Object types</th><th>Families</th><th>Functions</th><th>Global vars (tmp_)</th></tr></thead><tbody>
+  <tr><td><code>Inca/Template_C3_Inca_Machine_KBO_v2</code></td><td>1</td><td>16</td><td>98</td><td>5</td><td>140</td><td>172 (130)</td></tr>
+  <tr><td><code>Farm/Template_C3_Farm_Machine</code></td><td>1</td><td>18</td><td>153</td><td>6</td><td>143</td><td>178 (138)</td></tr>
+  <tr><td><code>Cruise/Template_C3_Cruise_Machine</code></td><td>1</td><td>17</td><td>127</td><td>6</td><td>142</td><td>179 (137)</td></tr>
+  <tr><td><code>Inca/Template_C3_Inca_Build_v2</code></td><td>1</td><td>7</td><td>31</td><td>2</td><td>91</td><td>54 (42)</td></tr>
+  <tr><td><code>Farm/Template_C3_Farm_Build</code></td><td>1</td><td>7</td><td>37</td><td>2</td><td>86</td><td>54 (41)</td></tr>
+  <tr><td><code>Cruise/Template_C3_Cruise_Build</code></td><td>1</td><td>7</td><td>37</td><td>2</td><td>105</td><td>57 (45)</td></tr>
+  </tbody></table></div>
+  <p>Attack and Steal are not separate projects. <b>Steal</b> is the Machine's <code>Steal</code> sheet, which opens the slots minigame window with <code>OpenMinigame</code>. <b>Attack</b> starts in the Machine's <code>Attack</code> sheet, then a <code>Transition</code> with <code>"nextMode": "Attack"</code> loads the Build layout, where <code>Mode_Attack</code> objects (Target0..4, hammer, shield) take over.</p>
+  <h2>What is in the folder</h2>
+  <table class="stack"><thead><tr><th>Path</th><th>Holds</th></tr></thead><tbody>
+  <tr><td><code>project.c3proj</code></td><td>The index: name, addons used (AJAX, Json, Touch, Physics, Tween and the custom <b>Konona Bundle Object</b>), lists of types, families, layouts, sheets; viewport 1440×2960 portrait.</td></tr>
+  <tr><td><code>layouts/*.json</code></td><td>The one screen: size, its event sheet, layers with placed instances.</td></tr>
+  <tr><td><code>objectTypes/*.json</code></td><td>One file per object type: plugin, behaviours, instance variable declarations.</td></tr>
+  <tr><td><code>families/*.json</code></td><td>Same shape plus <code>members</code>.</td></tr>
+  <tr><td><code>eventSheets/*.json</code></td><td>The logic: variables, events, functions.</td></tr>
+  <tr><td><code>*.uistate.json</code>, <code>timelines/</code>, <code>flowcharts/</code>, <code>icons/</code></td><td>Editor state; ignored by the converter.</td></tr>
+  </tbody></table>
+  <p>There is no images folder: the art lives in Unity asset bundles. The <b>Konona Bundle Object</b> addon (<code>konona-bundle-plugin.c3addon</code>) gives every visual object three properties — <code>kg-bundle-url</code> (the bundle's gallery name, e.g. <code>Peg_Regular</code>), <code>kg-cache-key</code> and a preview image picked from the bundle gallery.</p>
+  <h2>Layouts and instances</h2>
+  <p>Each project has one layout. Machine layers, back to front: <code>Background, Background_Extras, Frame, Pegs_Bumpers, Buckets, NBE, Foreground, Foreground_FX, Launcher, Ball, UI_Bottom, UI_Bottom_Elements, UI_Launch, UI_Meta, UI_Top, UI_Top_Elements</code>. Build layers: <code>BG, LevelObjects1…, ui, ui2, Buttons</code>. A placed peg:</p>
+<pre><code>{ "type": "Peg_Regular_1",
+  "properties": { "kg-bundle-url": "Peg_Regular", "kg-cache-key": "" },
+  "uid": 8, "instanceVariables": {},
+  "behaviors": { "Physics2": { "properties": { "immovable": true, "friction": 0, "elasticity": 0, "density": 1, "enabled": true } } },
+  "world": { "x": 1050, "y": 1111, "width": 67, "height": 67, "originX": 0.5, "originY": 0.5, "angle": 6.2773 } }</code></pre>
+  <p>Layer order becomes the Unity draw order; <code>world.x/y</code> become K units; the Physics behaviour becomes linkage <code>Properties</code>.</p>
+  <h2>Object types and families</h2>
+<pre><code>{ "name": "Bucket_06_Attack", "plugin-id": "kononabundleobject", "isGlobal": false,
+  "instanceVariables": [], "behaviorTypes": [ { "behaviorId": "Physics", "name": "Physics" } ] }</code></pre>
+  <ul>
+    <li>Data objects use other plugins: <code>Json</code> (global, e.g. <code>GameConfigJSON</code>, <code>RewardJSON</code>), <code>AJAX</code>, <code>Touch</code>.</li>
+    <li>Instance variables are rare; the launch button's <code>skipReset</code> is the main one.</li>
+    <li>Machine families: <code>Pegs</code> (43–69 members), <code>Buckets_SC</code>, <code>Bumpers</code>, <code>Side_Frames</code>, <code>Shield_Pegs</code>, plus <code>Ability_Flower</code> (Farm) or <code>Ability_Pegs</code> (Cruise).</li>
+    <li>Build families: <code>Mode_Attack</code> (Target0..4) and <code>Mode_Build</code> (Button0..4, bottom bar, top bar, area complete, upgrade milestone).</li>
+  </ul>
+  <h2>Event sheets</h2>
+  <table class="stack"><thead><tr><th>Project</th><th>Sheets</th></tr></thead><tbody>
+  <tr><td>Machine</td><td><code>OnStart</code> (auto mode, charge), <code>Machine</code> (launch, collisions, buckets, RoundEnd), <code>Scoring</code>, <code>Wallet</code>, <code>UI</code>, <code>Steal</code>, <code>Attack</code>, <code>ExtraAnimations</code>, <code>KononaAPI</code>, <code>BucketRewards</code>, <code>MetaBar</code>, <code>Upgrade</code>, <code>JourneyData</code>, <code>GameConfigData</code>, <code>FTUE</code>, <code>Audio</code> (+ <code>NBE</code>, <code>PegAbility</code>)</td></tr>
+  <tr><td>Build</td><td><code>Objects</code> (UpgradeObject, OnUpgradeAnimComplete0..4, CheckAreaComplete, LoadNextArea), <code>Wallet</code>, <code>AttackSheet</code> (TargetClick, PlayHammerAnim, SetShieldPosition, GetAttackOpponent, AttackEnd), <code>Main</code>, <code>Upgrade</code>, <code>UI</code>, <code>Audio</code></td></tr>
+  </tbody></table>
+  <p>A sheet is <code>{ name, events[] }</code>. Event types used: <code>variable</code> (a global), <code>block</code> (conditions + actions + <code>children</code> sub-events), <code>function-block</code> and <code>comment</code>. An Else is a sibling block whose first condition is <code>System.else</code>. These projects use <b>no groups, includes or local variables</b>.</p>
+  <h2>The bridge: execute_bundle_operation</h2>
+  <p>Native C3 actions are rarely used. <code>KononaAPI.json</code> (do not rename) declares an empty function <code>execute_bundle_operation(bundle_name, operation_name, params, triggerOnce)</code>. Calling it is how a designer writes a Unity op from C3 — the converter turns each call into exactly that op. In the Inca machine, 322 of 564 function calls are this bridge. Here is the real "ball hits a peg" event:</p>
+<pre><code>{ "eventType": "block",
+  "conditions": [ { "id": "on-collision-with-another-object", "objectClass": "Ball", "parameters": { "object": "Pegs" } } ],
+  "actions": [
+    { "callFunction": "execute_bundle_operation", "parameters": [ "\"Peg_Regular_1\"", "\"PlayAnimation\"", "\"OnCollide\"", false ] },
+    { "callFunction": "execute_bundle_operation", "parameters": [ "\"\"", "\"PlayHaptic\"", "\"{\"\"pattern\"\":\"\"Light\"\",\"\"intensity\"\":\"\"mid\"\"}\"", true ] },
+    { "callFunction": "UpdateRoundScore" } ] }</code></pre>
+  <table class="stack"><thead><tr><th>Argument</th><th>Meaning</th></tr></thead><tbody>
+  <tr><td><code>bundle_name</code></td><td>Target: object id, <code>""</code> for none, <code>$self</code>/<code>$peer</code>, a family (fans out), or a child path like <code>Build_Scene/Object3/Target</code>.</td></tr>
+  <tr><td><code>operation_name</code></td><td>The op name, verbatim.</td></tr>
+  <tr><td><code>params</code></td><td>A JSON object string, or a bare value wrapped under the op's main key (PlayAnimation → <code>trigger</code>, PlayHaptic → <code>pattern</code>, SetText → <code>text</code>, LoadLevel → <code>levelId</code>, otherwise <code>value</code>).</td></tr>
+  <tr><td><code>triggerOnce</code></td><td>Becomes the op's <code>triggerOnce</code>.</td></tr>
+  </tbody></table>
+  <p><code>KononaAPI</code> also declares marker functions <code>DoMove</code>, <code>DoRotate</code>, <code>DoScale</code>, <code>PlayAnimation</code> (params by position) and <code>LevelConfig</code> (<code>{gravity, maxSpeedCap}</code> for the level file). Most-used bridge ops in the Inca machine: PlayAnimation 133, SetText 34, PlayAudio 32, PlayRewardFly 21, SetClickable 16, Condition 14, PlayHaptic 12. Inside a JSON params string, C3 doubles every quote: <code>""pattern""</code>.</p>
+  <h2>Native C3 pieces that are used</h2>
+  <ul>
+    <li>Conditions: <code>on-start-of-layout</code>, <code>every-x-seconds</code>, <code>compare-eventvar</code>, <code>compare-two-values</code>, <code>else</code>, Touch <code>on-touched-object</code> (start/end) and <code>is-touching-object</code>, <code>on-collision-with-another-object</code>, <code>is-overlapping-another-object</code>, AJAX <code>on-completed</code>/<code>on-error</code>.</li>
+    <li>Actions: set / add to a global, <code>wait</code>, AJAX <code>request-url</code>/<code>post-to-url</code>, JSON <code>parse</code>/<code>set-value</code>, <code>set-visible</code>, <code>set-position</code>, physics <code>set-immovable</code>, <code>apply-force-at-angle</code>.</li>
+    <li>Function calls to your own functions become <code>CallFunction</code>.</li>
+  </ul>
+  <h2>Conventions you will see</h2>
+  <table class="stack"><thead><tr><th>Pattern</th><th>Meaning</th></tr></thead><tbody>
+  <tr><td><code>tmp_Name</code></td><td>Global that resets every load and is never saved.</td></tr>
+  <tr><td><code>Peg_Regular_N</code>, <code>Peg_Brick_Rounded_N</code>, <code>Peg_Shield</code>, <code>Peg_Ability_*</code></td><td>Peg types.</td></tr>
+  <tr><td><code>Bucket_SC_0..4</code>, <code>Bucket_02_Steal</code>, <code>Bucket_06_Attack</code></td><td>Buckets; the name says what landing there starts.</td></tr>
+  <tr><td><code>UI_*</code>, <code>*JSON</code>, <code>Extra_*</code></td><td>HUD pieces, JSON data objects, decorative characters.</td></tr>
+  <tr><td><code>Button0..4</code>, <code>Target0..4</code>, <code>Build_Scene</code></td><td>Build screen upgrade buttons, attack targets, the scene prefab.</td></tr>
+  <tr><td><code>async_Name</code> / <code>Name_async</code></td><td>Function runs fire-and-forget.</td></tr>
+  <tr><td><code>Timer_HitPegs_700</code></td><td>A function the converter turns into a 700 ms timer called HitPegs.</td></tr>
+  <tr><td><code>"Wallet.Shield"</code>, <code>"User.SessionNumber"</code></td><td>Runtime namespaces typed as quoted strings, because the C3 editor rejects unknown objects.</td></tr>
+  </tbody></table>
+  <div class="note"><p><b>Where new UI goes.</b> Build-screen UI belongs in the Build template project. Strings can't be global variables' initial values in practice; URLs like <code>journeyUrl</code> are rewritten by Unity at load.</p></div>
+</section>
+
+<!-- ===================== CONVERTER ===================== -->
+<section class="ch" id="ch-converter" data-t="From C3 to JSON" data-l="Basics">
+  <h1>How the converter translates C3</h1>
+  <p class="lede"><code>C3Converter.java</code> (repo root, about 6,500 lines, a port of an earlier Python script) reads the project folder and returns a scene and a linkage. It runs behind the backend's <code>/UploadC3Project</code> endpoint, which also fetches the bundle gallery, uploads the files and activates the template.</p>
+  <div class="flow">
+    <div><b>project.c3proj</b>name</div>
+    <div><b>objectTypes, families</b>plugins, members, variables</div>
+    <div><b>every eventSheet</b>alphabetical; includes are not followed</div>
+    <div><b>layouts</b>instances, layers, physics</div>
+    <div><b>Result</b>scene, linkage, unsupported, warnings, missing bundles</div>
+  </div>
+  <p>The scene (with <code>sprites[]</code>: <code>obj_name</code>, <code>x</code>, <code>y</code>, <code>obj_layer</code>, <code>obj_url</code>, <code>obj_c3Type</code>, <code>obj_families</code> …) is stored by the backend and served as the level file; the linkage is served as <code>{id}_linkage</code>. <b>The converter writes no rules file.</b> Bundles are uploaded separately through the bundle console.</p>
+  <h2>Concepts</h2>
+  <table class="stack"><thead><tr><th>C3</th><th>Becomes</th></tr></thead><tbody>
+  <tr><td>Global variable</td><td><code>defaultLevelProgress[name] = initialValue</code>; <code>tmp_</code> (non-static) also goes in <code>nonPersistedVariables</code></td></tr>
+  <tr><td>Function block</td><td><code>Functions[name]</code>. Parameters are not supported (warning) — pass values through <code>tmp_</code> globals.</td></tr>
+  <tr><td><code>Timer_&lt;id&gt;_&lt;ms&gt;</code> function</td><td><code>Timers</code> entry <code>{timerId, duration, onComplete}</code></td></tr>
+  <tr><td>Placed instance</td><td>Level object: id, type, families (incl. <code>Mode_*</code>), position re-centred to origin 0.5, layer = index + 1, bundle URL from the gallery via <code>kg-bundle-url</code>, instance variables merged with family defaults</td></tr>
+  <tr><td>Visibility, Physics, Drag &amp; Drop, instance var <code>skipReset</code></td><td><code>Properties</code>: <code>active</code>, <code>clickable</code>, <code>RigidBody</code> (immovable → disabled, density → mass), <code>physics</code> (friction, elasticity → bounciness), <code>draggable</code>, <code>skipReset</code></td></tr>
+  <tr><td><code>LevelConfig("{gravity, maxSpeedCap}")</code></td><td><code>levelConfiguration</code></td></tr>
+  </tbody></table>
+  <h2>Triggers: which list an event lands in</h2>
+  <table class="stack"><thead><tr><th>C3 trigger</th><th>Linkage</th></tr></thead><tbody>
+  <tr><td><code>System › On start of layout</code></td><td><code>Intro</code></td></tr>
+  <tr><td><code>Touch › On touched object</code> (start / end)</td><td><code>Actions[obj].OnClick</code> / <code>OnTouchEnd</code></td></tr>
+  <tr><td><code>X › On collision with Y</code></td><td><code>Actions[X].OnCollide[Y]</code>, families expanded per member on both sides</td></tr>
+  <tr><td><code>X › Is overlapping Y</code> (alone)</td><td><code>Actions[X].OnTriggerCollide[Y]</code>; inside another trigger it becomes a <code>PickByOverlap</code></td></tr>
+  <tr><td>Tween › On tweens finished</td><td><code>Listeners</code> (tween_finished)</td></tr>
+  <tr><td>On animation finished</td><td><code>Listeners</code> (animation_finished) — <b>inert in Unity</b>; use PlayAnimation <code>onCompleteFunction</code></td></tr>
+  <tr><td><code>System › On signal</code></td><td><code>SignalListeners</code></td></tr>
+  <tr><td><code>AJAX › On completed / On error</code></td><td><code>AjaxListeners</code> with <code>onSuccess</code> true / false</td></tr>
+  <tr><td>Drag start / drop; TextBox, SliderBar, List, HTML triggers</td><td><code>OnDragStart</code> / <code>OnDrop</code>; their listener lists</td></tr>
+  <tr><td>No trigger (just conditions, or Every X seconds)</td><td><code>TickEvents</code>; Trigger once → <code>"once"</code>, Every 2 s → <code>"every-2s"</code></td></tr>
+  </tbody></table>
+  <h2>Conditions inside an event</h2>
+  <ul>
+    <li><code>compare-eventvar</code> / <code>compare-two-values</code> → <code>{kind: "compare", path, comparator, value | valueExpr}</code> (C3 codes 0–5 = eq, neq, lt, lte, gt, gte); boolean compare → <code>bool</code>; is between → <code>between</code>; also time and NaN checks.</li>
+    <li>In a triggered event the conditions wrap the actions in a <code>Condition</code> op; an Else sibling fills its <code>elseOperations</code>.</li>
+    <li>Picking conditions become Pick ops placed before the actions; For each / For wrap the actions in <code>ForEach</code> / <code>For</code>.</li>
+    <li>An action on the trigger's own object gets <code>$self</code>, on the other object <code>$peer</code>. An action on a family expands to one op per member, or one family op inside a picked scope.</li>
+  </ul>
+  <h2>Actions → ops</h2>
+  <div class="scroll"><table><thead><tr><th>C3 action</th><th>Op</th></tr></thead><tbody>
+  <tr><td><code>execute_bundle_operation(target, "Op", params, once)</code></td><td>That op, verbatim (collection fields lifted out of params)</td></tr>
+  <tr><td>Marker <code>DoMove</code> / <code>DoRotate</code> / <code>DoScale</code> / <code>PlayAnimation</code></td><td>Same op, params by position</td></tr>
+  <tr><td>Call any other function</td><td><code>CallFunction</code></td></tr>
+  <tr><td>Set / add to / subtract from / set boolean global</td><td><code>VariableAction</code> (set / add / subtract)</td></tr>
+  <tr><td>Wait</td><td><code>Delay</code></td></tr>
+  <tr><td>Set time scale, Stop loop, Signal, Wait for signal</td><td><code>SetTimeScale</code>, <code>StopLoop</code>, <code>Signal</code>, <code>WaitForSignal</code></td></tr>
+  <tr><td>Go to layout / Restart layout</td><td><code>Transition</code> or <code>LoadLevel</code> / <code>RestartLayout</code></td></tr>
+  <tr><td>Set / add to / subtract from instance variable</td><td><code>SetInstanceVariable</code> / <code>AddInstanceVariable</code></td></tr>
+  <tr><td>Set visible</td><td><code>SetActive</code></td></tr>
+  <tr><td>Set position, Set angle, Rotate, Destroy, Set position to object</td><td><code>SetPosition</code>, <code>SetAngle</code>, <code>RotateBy</code>, <code>DestroyObject</code>, <code>SetPositionToObject</code></td></tr>
+  <tr><td>Move at angle / forward, Rotate toward</td><td><code>MoveAtAngle</code>, <code>RotateToward</code></td></tr>
+  <tr><td>Move to, Tween position</td><td><code>DoMove</code></td></tr>
+  <tr><td>Tween stop / pause / resume</td><td><code>TweenStop</code> / <code>TweenPause</code> / <code>TweenResume</code></td></tr>
+  <tr><td>Physics set immovable / enabled; apply force / impulse</td><td><code>SetRigidBody</code>; <code>AddForce</code></td></tr>
+  <tr><td>Set collisions enabled</td><td><code>SetClickable</code></td></tr>
+  <tr><td>Drag &amp; Drop enable / drop</td><td><code>SetDraggable</code> / <code>ForceDrop</code></td></tr>
+  <tr><td>Text set text; TextBox, SliderBar, List actions</td><td><code>SetText</code>; the form ops</td></tr>
+  <tr><td>Browser go to URL / alert / vibrate / close</td><td><code>GoToUrl</code> / <code>BrowserAlert</code> / <code>Vibrate</code> / <code>CloseBrowser</code></td></tr>
+  <tr><td>Dictionary, Array, JSON actions</td><td>The Dictionary / Array / Json ops</td></tr>
+  <tr><td>AJAX request / post, set header, set timeout</td><td><code>AjaxRequest</code>, <code>AjaxSetHeader</code>, <code>AjaxSetTimeout</code></td></tr>
+  <tr><td>HTML Element / Iframe actions</td><td>The web element ops</td></tr>
+  <tr><td>Audio play</td><td><code>PlayAudio</code> with <code>audioUrl</code> (legacy) — prefer the bridge with group + sound</td></tr>
+  <tr><td>Anything else (incl. Set animation)</td><td>Reported as unsupported — use the bridge</td></tr>
+  </tbody></table></div>
+  <h2>Before and after</h2>
+  <p>The C3 peg-collision event from the previous chapter, as it arrives in the real converted level <code>Template_C3_JAM_Slide_GG1_linkage.json</code> (one member of <code>Pegs</code>):</p>
+<pre><code>"Actions": { "Ball": { "OnCollide": { "Peg_Brick_Rounded_1": [
+  { "op": "PlayAnimation", "params": { "trigger": "OnCollide" }, "TargetObjectId": "$peer" },
+  { "op": "PlayHaptic", "params": { "pattern": "Light", "intensity": "mid" }, "TargetObjectId": "", "triggerOnce": true },
+  { "op": "CollectionConditional", "TargetObjectId": "$peer", "triggerOnce": true, "params": {
+      "collectionId": "HitPegsCollection", "operations": [],
+      "elseOperations": [ { "op": "StartTimer", "params": { "timerId": "HitPegs" } },
+                          { "op": "VariableAction", "params": { "path": "tmp_pegsHitAmount", "verb": "add", "value": 1 } } ] } } ] } } }</code></pre>
+  <p>And the <code>Timer_HitPegs_700</code> function became:</p>
+<pre><code>"Timers": [ { "timerId": "HitPegs", "duration": 700, "onComplete": [
+  { "op": "PlayAnimation", "TargetCollectionId": "HitPegsCollection", "collectionIntervalMs": 75, "params": { "trigger": "OnDisappear" } } ] } ]</code></pre>
+  <h2>Running the converter yourself</h2>
+  <p>There is no system Java; use Unity's JDK (<code>/Applications/Unity/Hub/Editor/6000.3.15f1/PlaybackEngines/AndroidPlayer/OpenJDK/bin/</code>) with the Jackson 2.17.2 jars. The class has no <code>main</code>; call it and inspect the result:</p>
+<pre><code>C3Converter.Result r = new C3Converter().convert(Paths.get(projectDir), "Template_X", new HashMap&lt;&gt;());
+// r.linkage → Functions, Intro, defaultLevelProgress …   r.unsupported, r.warnings</code></pre>
+  <p><code>Tools/c3-webelement-fixture/</code> has <code>RunFixture.java</code> and <code>regression.sh</code>, which byte-diffs converter output before and after a change. With an empty gallery, "no matching bundle" entries are expected.</p>
+</section>
+
+<!-- ===================== FILES ===================== -->
+<section class="ch" id="ch-files" data-t="The three level files" data-l="Basics">
+  <h1>Every level is three JSON files</h1>
+  <p class="lede">The <b>level</b> file says what is on screen. The <b>linkage</b> file says what happens. The optional <b>rules</b> file counts events and fires functions at thresholds.</p>
+  <div class="cards">
+    <div class="card"><h3>{LevelId}</h3><p>LevelData. Physics settings, layout size, and the objects array: id, C3 type, families, instance variables, position, layer, bundle URL.</p></div>
+    <div class="card"><h3>{LevelId}_linkage</h3><p>LinkageData. Properties per object, Actions (click, collide …), Intro, Functions, TickEvents, Timers, listeners, default progress.</p></div>
+    <div class="card"><h3>{LevelId}_rules</h3><p>RulesData. Groups of objects, named functions and rules. Optional — C3 levels often ship without one.</p></div>
+  </div>
+  <p>The level file's <code>linkageScene</code> field names its linkage document. Files are downloaded from the server and cached on disk; the copies in <code>Assets/StreamingAssets/LocalLevels/Ids</code> are reference copies only — nothing loads them at runtime.</p>
+
+  <h2>The level file (LevelData)</h2>
+<pre><code>{
+  "linkageScene": "Inca_Machine_linkage",
+  "levelConfiguration": { "gravity": -15, "maxSpeedCap": 40 },
+  "layoutWidth": 1440, "layoutHeight": 2960,
+  "objects": [
+    { "type": "bundle", "id": "Peg_Regular_A_01", "c3Type": "Peg_Regular",
+      "families": ["Pegs"], "instanceVariables": { "hits": 0 },
+      "kTransform": { "kPosition": { "x": 412, "y": 1180 }, "kRotation": 0, "kScale": 1 },
+      "layer": 3, "subLayer": 12, "url": "https://cdn…/peg_regular.bundle" }
+  ]
+}</code></pre>
+  <table class="stack"><thead><tr><th>Field</th><th>Meaning</th></tr></thead><tbody>
+  <tr><td><code>type</code></td><td><code>bundle</code> (prefab, default), <code>text</code>, <code>textinput</code>, <code>sliderbar</code>, <code>list</code></td></tr>
+  <tr><td><code>id</code></td><td>Unique name used everywhere: Actions keys, op targets, Properties. Becomes the GameObject name.</td></tr>
+  <tr><td><code>c3Type</code></td><td>The C3 object type. Ops can target it to hit every instance.</td></tr>
+  <tr><td><code>families</code></td><td>C3 families. Targetable like types; <code>Mode_X</code> controls mode visibility.</td></tr>
+  <tr><td><code>instanceVariables</code></td><td>Per-object variables, re-seeded on every round reset. Read with <code>Obj.varName</code>.</td></tr>
+  <tr><td><code>kTransform</code></td><td>Position in <b>K units</b> (= C3 pixels, origin top-left, y down). Rotation in clockwise degrees.</td></tr>
+  <tr><td><code>layer</code>, <code>subLayer</code></td><td>Draw order: <code>layer × 100 + subLayer</code> added to each renderer's order.</td></tr>
+  </tbody></table>
+  <p>The converter writes this as a scene document (<code>sprites[]</code> with <code>obj_name</code>, <code>obj_layer</code>, <code>obj_url</code> …); the backend serves it to the game in the <code>objects[]</code> shape above, which is what <code>LevelData.cs</code> reads.</p>
+  <div class="note"><p><b>K units.</b> Unity world position = <code>(x × 0.01, −y × 0.01)</code>. A portrait layout is 1440×2960, so <code>{x: 720, y: 1480}</code> is the centre, world <code>(7.2, −14.8)</code>.</p></div>
+
+  <h2>The linkage file (LinkageData)</h2>
+<pre><code>{
+  "defaultLevelProgress": { "score": 0, "tmp_pegsHitAmount": 0 },
+  "nonPersistedVariables": ["tmp_pegsHitAmount"],
+  "Properties": {
+    "Ball":          { "physics": { "enabled": true, "friction": 0.05, "bounciness": 0.75 },
+                       "RigidBody": { "enabled": false, "mass": 1 } },
+    "Launch_Button": { "clickable": { "enabled": true } }
+  },
+  "Actions": {
+    "Launch_Button": { "OnClick": [ …ops… ] },
+    "Ball": {
+      "OnCollide":        { "Pegs": [ …ops… ] },
+      "OnTriggerCollide": { "Bucket_1_Attack": [ …ops… ] }
+    }
+  },
+  "Intro":     [ …ops run once after build… ],
+  "Functions": { "RefreshUIEnergyBar": [ …ops… ] },
+  "TickEvents":[ { "conditions": [], "modifiers": ["every-1s"], "actions": [ …ops… ] } ],
+  "Timers":    [ { "timerId": "disappear_timer", "duration": 3000, "onComplete": [ …ops… ] } ],
+  "AjaxListeners": [ { "tag": "steal_crash_save", "onSuccess": true, "actions": [ …ops… ] } ]
+}</code></pre>
+  <h3>Properties: what an object can do</h3>
+  <table class="stack"><thead><tr><th>Property</th><th>Effect</th></tr></thead><tbody>
+  <tr><td><code>active</code></td><td><code>enabled: false</code> hides the object at start (true does nothing).</td></tr>
+  <tr><td><code>clickable</code></td><td>Adds click detection. Uses the prefab's collider, or makes an oversized click box from the sprite.</td></tr>
+  <tr><td><code>draggable</code></td><td>Adds drag detection (<code>axes</code>: both / horizontal / vertical).</td></tr>
+  <tr><td><code>physics</code></td><td>Sets friction/bounciness on the prefab's collider and adds collision detection. Never creates a collider.</td></tr>
+  <tr><td><code>RigidBody</code></td><td>On a prefab with a <b>Dynamic</b> Rigidbody2D this marks the ball and switches the level to deterministic physics.</td></tr>
+  <tr><td><code>skipReset</code></td><td>Excluded from <code>ResetLevelObjects</code>.</td></tr>
+  </tbody></table>
+  <h3>Every linkage key</h3>
+  <table class="stack"><thead><tr><th>Key</th><th>What it is</th></tr></thead><tbody>
+  <tr><td><code>defaultLevelProgress</code></td><td>Starting values for variables missing from saved progress.</td></tr>
+  <tr><td><code>nonPersistedVariables</code></td><td>Keys reset to their default on every load.</td></tr>
+  <tr><td><code>eventRecording</code></td><td>Automatic counters written to progress when events happen.</td></tr>
+  <tr><td><code>Properties</code>, <code>Actions</code>, <code>Intro</code>, <code>Functions</code>, <code>TickEvents</code>, <code>Timers</code></td><td>See the chapter Where ops come from.</td></tr>
+  <tr><td><code>Listeners</code></td><td><code>tween_finished</code> listeners (filter by tag). <code>animation_finished</code> entries are inert.</td></tr>
+  <tr><td><code>AjaxListeners</code>, <code>SignalListeners</code></td><td>Ops to run when an AJAX tag completes / a signal fires.</td></tr>
+  <tr><td><code>TextInputListeners</code>, <code>SliderBarListeners</code>, <code>ListListeners</code>, <code>WebElementListeners</code></td><td>UI control events.</td></tr>
+  <tr><td><code>WebElements</code></td><td>C3 HTML Element / Iframe objects.</td></tr>
+  </tbody></table>
+  <h2>The rules file (RulesData)</h2>
+<pre><code>{
+  "groups":    { "AllPegs": ["Peg_Regular_A_01", "Peg_Regular_A_02"] },
+  "functions": { "hideBumpers": [ { "op": "SetActive", "TargetObjectId": "Bumper_01", "params": { "active": false } } ] },
+  "rules": [ { "id": "r1", "name": "hitSevenPegs", "kind": "cumulativeEventCondition",
+               "triggerFunction": "hideBumpers", "isTriggeredOnce": false,
+               "condition": { "srcType": "object", "src": "Ball", "action": "Collide",
+                              "destType": "group", "dest": "AllPegs", "operator": "&gt;=", "value": 7 } } ]
+}</code></pre>
+  <p>Full explanation in the chapter <a href="#rules">The rules engine</a>.</p>
+</section>
+
+<!-- ===================== LIFECYCLE ===================== -->
+<section class="ch" id="ch-lifecycle" data-t="Boot and level lifecycle" data-l="Core">
+  <h1>From app icon to a playable machine</h1>
+  <p class="lede">Two scenes boot the app; three commands load, build and clean every level.</p>
+  <h2>Boot</h2>
+  <ol class="tl">
+    <li><b>BootScene → Bootstrap</b><span>Registers StateService (UserProfile, WalletState, SessionState), RequestService and AnalyticsService, then loads GameScene additively.</span></li>
+    <li><b>GameScene → GameInitializer</b><span>Shows the splash, registers services (AssetManagement first), game states (LevelState, LevelProgressState, SlotsMiniGameState) and commands.</span></li>
+    <li class="r"><b>Fast launch (default on device)</b><span><code>FastLaunchSequence</code> runs manifests, guest login and a guess of the last-played machine in parallel, starts the saved write queue, loads the machine, warms shaders, then reveals.</span></li>
+    <li><b>Original path</b><span>LoginCommand (guest auth fills profile, wallet, progress) → PrefetchLevelDataCommand (cache warm) → EnterLobbyCommand (level picker in template-list builds, otherwise the player's area machine).</span></li>
+  </ol>
+  <h2>The three level commands</h2>
+  <div class="flow">
+    <div><b>LevelLoadCommand</b>Resolve <code>@area</code> target, get the 3 JSON files (disk cache or server), register bundles, fetch progress (3 s cap), build LevelProgress, create LevelContext</div>
+    <div><b>LevelBuildCommand</b>Wire buses, create objects, apply properties and modes, timers, windows, audio, run Intro, start TickEvents</div>
+    <div><b>Play</b>Events → ops. Rounds come and go with RoundEnd and ResetLevelObjects</div>
+    <div><b>LevelCleanCommand</b>Upload changed progress, dispose LevelContext, release bundles</div>
+  </div>
+  <h3>How LevelProgress is assembled at load</h3>
+  <ol>
+    <li>Start from the saved progress for this level (server, or the local copy if the fetch is slow).</li>
+    <li><code>defaultLevelProgress</code> fills any missing key.</li>
+    <li>Every key in <code>nonPersistedVariables</code> is reset to its default.</li>
+    <li>Carried variables (from <code>LoadLevel</code>/<code>Transition</code> <code>carryVariables</code>) are applied.</li>
+    <li><code>IsBuildMode</code> = 1 when the mode is Build.</li>
+  </ol>
+  <h3>LevelBuildCommand step by step</h3>
+  <ol>
+    <li>Make this the active level (<code>ActiveLevelContext.Current</code>), register expression namespaces.</li>
+    <li>Wire AJAX and tween listeners, create the RulesEngine and start LevelState tracking (round 1 starts).</li>
+    <li>Apply gravity and max speed.</li>
+    <li>Create every object: prefab from its bundle (or a text / input / slider / list), set position and draw order, add <code>LevelObjectController</code> with id, type, families, instance variables.</li>
+    <li>Index instances by type and family; register click/drag/collision Actions.</li>
+    <li>Apply Properties, then hide objects of other modes, then objects with <code>active: false</code>.</li>
+    <li>Wire signal and UI listeners, create timers, pre-instantiate windows, set the audio scene.</li>
+    <li>Run <b>Intro</b> ops. Anything Intro hid stays hidden through round resets.</li>
+    <li>In Attack mode run the function <code>GetAttackOpponent</code>; start the TickEvent processor.</li>
+  </ol>
+  <h2>Changing screen</h2>
+  <table class="stack"><thead><tr><th>Op</th><th>Use when</th></tr></thead><tbody>
+  <tr><td><code>Transition</code></td><td>The normal way. An overlay animates in, the old level is cleaned and the new one built behind it (prepared during the enter animation under fast launch), then the overlay animates out.</td></tr>
+  <tr><td><code>LoadLevel</code></td><td>Load directly (pair with <code>UnloadLevel</code>). Shows the splash to cover the gap under fast launch.</td></tr>
+  <tr><td><code>AdvanceArea</code></td><td>Area finished: move to the next area's machine.</td></tr>
+  </tbody></table>
+  <h2>Rounds inside a level</h2>
+  <p>A machine plays many <b>rounds</b> (one ball launch each). A typical bucket ends the round with <code>RoundEnd</code> (round number +1, timers stop, changed progress uploads) then <code>ResetLevelObjects</code> (everything returns to its layout state). <code>LevelEnd</code> resets the round counter to 1. There is no round cancellation: async work still running keeps going.</p>
+  <div class="note"><p><b>Cancellation tokens.</b> An op batch's own token is never cancelled. In-level async code should use <code>ActiveLevelContext.Current.CancellationToken</code> (cancelled when the level is disposed); work that must survive a level swap uses <code>Application.exitCancellationToken</code>.</p></div>
+</section>
+
+<!-- ===================== OPS BASICS ===================== -->
+<section class="ch" id="ch-ops-basics" data-t="How an op runs" data-l="Core">
+  <h1>An op is one small JSON instruction</h1>
+  <p class="lede">Click any part of the op below to see what it does.</p>
+  <div class="anat">
+<pre id="anat"><code>{
+  <span data-a="op">"op": "PlayAnimation"</span>,
+  <span data-a="tgt">"TargetObjectId": "$peer"</span>,
+  <span data-a="params">"params": {
+    "trigger": "OnCollide",
+    "onCompleteFunction": "AfterPegPop"
+  }</span>,
+  <span data-a="once">"triggerOnce": true</span>
+}</code></pre>
+    <div class="exp panel" id="anatx"><b>Click a line</b><p>Each part of an op has one job.</p></div>
+  </div>
+  <h2>What can be a target</h2>
+  <table class="stack"><thead><tr><th>TargetObjectId</th><th>Meaning</th></tr></thead><tbody>
+  <tr><td><code>""</code></td><td>No object. Required for ops like <code>Delay</code>, <code>VariableAction</code>, <code>CallFunction</code>, <code>Condition</code>, all Pick and loop ops, audio, AJAX.</td></tr>
+  <tr><td><code>"Ball"</code></td><td>One object by id.</td></tr>
+  <tr><td><code>"Build_Scene/Object3/Target"</code></td><td>A child inside an object's prefab.</td></tr>
+  <tr><td><code>"$self"</code></td><td>The object that triggered the event (clicked object, collision source, tweened object, ForEach instance).</td></tr>
+  <tr><td><code>"$peer"</code></td><td>The other side of a collision.</td></tr>
+  <tr><td><code>"Pegs"</code> (family) / <code>"Peg_Regular"</code> (type)</td><td>Runs once per instance — or only the picked ones, or only the triggering instance if it belongs to the family.</td></tr>
+  <tr><td>A string variable name</td><td>If a LevelProgress variable holds an id, that id is used.</td></tr>
+  <tr><td>An expression</td><td>Contains <code>&amp; ( ) " / .</code> and is not an object: evaluated to a name.</td></tr>
+  </tbody></table>
+  <p>If the target cannot be found, the op is <b>skipped</b> — unless it is one of the target-optional ops (Signal, Delay, VariableAction, CallFunction, JSON/Array/Dictionary/AJAX ops …).</p>
+  <h2>Batches: how a list of ops runs</h2>
+  <div class="flow">
+    <div><b>Event fires</b>click, collide, timer, intro…</div>
+    <div><b>New batch</b>one OpContext, $self/$peer set</div>
+    <div><b>For each op</b>resolve target, convert params</div>
+    <div><b>Run</b>sync ops finish instantly; async ops pause this batch</div>
+    <div><b>Next op</b>until the list ends</div>
+  </div>
+  <ul>
+    <li>Every event starts its <b>own batch</b>. There is no queue: two batches run at the same time and do not wait for each other.</li>
+    <li>Inside a batch ops run <b>in order</b>. An async op (<code>Delay</code>, tweens, <code>WaitForSignal</code>, windows, inline branches) pauses only its own batch.</li>
+    <li>Three failing ops in a row abandon the rest of the batch.</li>
+    <li>Nested lists (<code>Condition</code>, <code>Repeat</code>, <code>ForEach</code>, sync <code>CallFunction</code>) run <b>inline</b>: the parent waits for them.</li>
+    <li>In ball-physics levels batches run synchronously on physics frames instead — see <a href="#physics">Ball physics</a>.</li>
+  </ul>
+  <h2>Which ops pause their batch</h2>
+  <p><code>Delay</code>, <code>WaitForSignal</code>, <code>DoMove</code>/<code>DoRotate</code>/<code>DoScale</code> (by default!), <code>TweenAnimatorFloat</code> with <code>BlocksExecution</code>, <code>OpenWindow</code>/<code>OpenMinigame</code>/<code>ShowRewardSummary</code> (until shown), <code>LoadLevel</code>, <code>Transition</code>, <code>AdvanceArea</code>, and <code>Condition</code>/<code>Repeat</code>/<code>ForEach</code>/<code>For</code>/<code>CollectionConditional</code>/sync <code>CallFunction</code> while their body runs.</p>
+  <h2>Step through a real batch</h2>
+  <p>The ball drops into a bucket. This is the op list from the bucket's <code>OnTriggerCollide</code>:</p>
+  <div class="stp">
+    <ol id="stl"></ol>
+    <div>
+      <div class="panel"><b id="stt">Ready</b><p id="std" style="margin:6px 0 0">Press Next to run the first op.</p></div>
+      <dl class="state" id="sts"></dl>
+      <div class="ctl"><button class="btn alt" id="stp">Back</button><button class="btn" id="stn">Next</button><button class="btn alt" id="str">Restart</button></div>
+    </div>
+  </div>
+  <h2>triggerOnce and collections</h2>
+  <p><code>"triggerOnce": true</code> lets an op fire once per round, per op, per target/self/peer. <code>ResetLevelObjects</code> re-arms it. It never applies to ops inside nested lists.</p>
+  <p><code>TargetCollectionId</code> runs one op for every object in a runtime collection (built with <code>AddToCollection</code>):</p>
+<pre><code>{ "op": "PlayAnimation", "TargetCollectionId": "hitPegs", "collectionIntervalMs": 80,
+  "params": { "trigger": "KnockDown" } }</code></pre>
+  <p><code>collectionIntervalMs</code> 0 runs them back-to-back and blocks; above 0 staggers them in the background (not cancelled by round end). <code>collectionOrder: "descending"</code> reverses.</p>
+</section>
+
+<!-- ===================== PARAMS & EXPRESSIONS ===================== -->
+<section class="ch" id="ch-params" data-t="Params and expressions" data-l="Core">
+  <h1>Params are numbers, strings, ranges or little formulas</h1>
+  <p class="lede">An op reads each param as an int, float, bool or string. Strings read as numbers are evaluated as C3-style expressions.</p>
+  <h2>Value shapes</h2>
+  <table class="stack"><thead><tr><th>You write</th><th>Becomes</th><th>Notes</th></tr></thead><tbody>
+  <tr><td><code>500</code></td><td>Int</td><td></td></tr>
+  <tr><td><code>0.75</code></td><td>Float</td><td></td></tr>
+  <tr><td><code>true</code></td><td>Bool</td><td><code>1</code>/<code>0</code> are NOT read as bools.</td></tr>
+  <tr><td><code>[7, 10]</code></td><td>Int range</td><td>Random whole number each run. Ignored by float params!</td></tr>
+  <tr><td><code>[7.0, 10.0]</code></td><td>Float range</td><td>Use for AddForce strength/angle and other float params.</td></tr>
+  <tr><td><code>"score * 2"</code></td><td>Expression</td><td>Evaluated when read as a number.</td></tr>
+  <tr><td><code>{"kind":"expr","raw":"score+10"}</code></td><td>Expression map</td><td>What the converter often writes.</td></tr>
+  <tr><td><code>[ {"op": …}, … ]</code></td><td>Op list</td><td><code>operations</code>, <code>elseOperations</code>, <code>onComplete</code>…</td></tr>
+  </tbody></table>
+  <h2>Expression language</h2>
+  <ul>
+    <li>Operators, low to high: <code>c ? a : b</code>, comparisons <code>= == &lt;&gt; != &lt; &lt;= &gt; &gt;=</code> (give 1 or 0), <code>&amp;</code> (join text), <code>+ -</code>, <code>* / %</code>, unary <code>-</code>.</li>
+    <li><b><code>&amp;</code> joins strings — it is not "and".</b> There is no <code>and</code>/<code>or</code>; nest ternaries or use a <code>Condition</code>.</li>
+    <li>A bare word is a <b>LevelProgress variable</b>; a missing one reads as 0.</li>
+    <li><code>Obj.X</code>, <code>Obj.Y</code>, <code>Obj.Angle</code>, <code>Obj.Width</code>, <code>Obj.Visible</code>, <code>Obj.Text</code>, or <code>Obj.myVar</code> for instance variables. <code>$self.hits</code> works too.</li>
+    <li>Functions are lowercase: <code>random floor ceil round abs sqrt min max sin cos tan atan2 pow lerp clamp distance angle str int lower upper len left right mid find replace trim tokenat tokencount loopindex collectioncount</code>.</li>
+  </ul>
+  <h3>Namespaces</h3>
+  <table class="stack"><thead><tr><th>Namespace</th><th>Gives</th></tr></thead><tbody>
+  <tr><td><code>User.*</code></td><td><code>Id</code>, <code>DeviceId</code>, <code>SessionId</code>, <code>Level</code> (player level)</td></tr>
+  <tr><td><code>Wallet.*</code></td><td><code>Coins</code>, <code>Energy</code> (with regen), <code>EnergyMax</code>, <code>Shield</code>, <code>SecondsToNextEnergy</code>, <code>Json</code></td></tr>
+  <tr><td><code>Level.Id</code> / <code>Area.*</code></td><td>Current level id; area <code>Id</code>, <code>Index</code>, <code>Progression</code>, <code>HasNext</code></td></tr>
+  <tr><td><code>AJAX.*</code></td><td><code>LastData</code>, <code>LastError</code>, <code>StatusCode</code>, <code>ResponseHeader("X")</code></td></tr>
+  <tr><td><code>JSON.Get("a.b.0")</code> / <code>MyJSON.Get(…)</code></td><td>Read parsed JSON (instance names come from <code>JsonParse</code>)</td></tr>
+  <tr><td><code>Audio.*</code>, <code>Browser.*</code>, <code>Net.IsOnline</code>, <code>Content.IsReady("@nextArea.machine")</code></td><td>Audio state, platform, write-queue health, download readiness</td></tr>
+  <tr><td><code>Dict.Get("k")</code>, <code>arr.At(i)</code>, <code>Slider.Value()</code></td><td>Plugin stores and UI controls by object id</td></tr>
+  </tbody></table>
+  <h2>Expression playground</h2>
+  <p>Try expressions against sample LevelProgress and namespaces. Edit the JSON on the right to change the variables. This is a teaching copy of the evaluator written for this page; it follows the same rules but is not the game's code.</p>
+  <div class="pg">
+    <div>
+      <label for="ex"><b>Expression</b></label>
+      <input id="ex" value="&quot;Coins: &quot; &amp; round(Wallet.Coins / 1000) &amp; &quot;K&quot;" spellcheck="false" autocomplete="off">
+      <div class="res" id="exr"></div>
+      <div class="chips" id="exp"></div>
+    </div>
+    <div>
+      <label for="exv"><b>Sample variables</b></label>
+      <textarea id="exv" spellcheck="false"></textarea>
+    </div>
+  </div>
+  <h2>Quoting rules that trip everyone</h2>
+  <ul>
+    <li>To store the literal text <i>Hello</i> with <code>VariableAction</code>, write <code>"value": "\"Hello\""</code>. Plain <code>"Hello"</code> is treated as a variable named Hello (0).</li>
+    <li><code>AjaxRequest</code>'s <code>method</code> must be quoted: <code>"\"POST\""</code>.</li>
+    <li><code>SetText</code> without <code>variables</code> evaluates text containing <code>&amp; + - * / ( . "</code>.</li>
+  </ul>
+</section>
+
+<!-- ===================== EVENTS ===================== -->
+<section class="ch" id="ch-events" data-t="Where ops come from" data-l="Core">
+  <h1>Ten places that start a batch</h1>
+  <p class="lede">Every op list in a level hangs off one of these. Knowing which one tells you what <code>$self</code> and <code>$peer</code> are.</p>
+  <table class="stack"><thead><tr><th>Source</th><th>Lives in</th><th>$self / $peer</th></tr></thead><tbody>
+  <tr><td>Click / touch end</td><td><code>Actions[id].OnClick</code>, <code>OnTouchEnd</code></td><td>the object / —</td></tr>
+  <tr><td>Drag start / drop</td><td><code>Actions[id].OnDragStart</code>, <code>OnDrop</code></td><td>the object / —</td></tr>
+  <tr><td>Collision</td><td><code>Actions[src].OnCollide[dest]</code>, <code>OnTriggerCollide[dest]</code></td><td>source / destination</td></tr>
+  <tr><td>Level start</td><td><code>Intro</code></td><td>— / —</td></tr>
+  <tr><td>Named function</td><td><code>Functions</code> via <code>CallFunction</code> or <code>onCompleteFunction</code></td><td>passed through</td></tr>
+  <tr><td>Every frame</td><td><code>TickEvents</code></td><td>— / —</td></tr>
+  <tr><td>Timer</td><td><code>Timers[].onComplete</code> (start with <code>StartTimer</code>)</td><td>— / —</td></tr>
+  <tr><td>Listeners</td><td><code>AjaxListeners</code>, <code>SignalListeners</code>, <code>Listeners</code> (tween_finished), UI listeners</td><td>varies</td></tr>
+  <tr><td>Watchers</td><td><code>ConditionalLevelProgress</code> op</td><td>— / —</td></tr>
+  <tr><td>Rules</td><td><code>rules[].triggerFunction</code> in the rules file</td><td>— / —</td></tr>
+  </tbody></table>
+  <h2>Actions: clicks and collisions</h2>
+<pre><code>"Actions": {
+  "Launch_Button": {
+    "OnClick": [
+      { "op": "SetClickable", "TargetObjectId": "Launch_Button", "params": { "enable": false } },
+      { "op": "SetRigidBody", "TargetObjectId": "Ball", "params": { "enabled": true } },
+      { "op": "AddForce",     "TargetObjectId": "Ball", "params": { "strength": [7.0, 10.0], "angle": [150.0, 210.0] } }
+    ]
+  },
+  "Ball": {
+    "OnCollide": { "Pegs": [ { "op": "PlayAnimation", "TargetObjectId": "$peer", "params": { "trigger": "OnCollide" } } ] }
+  }
+}</code></pre>
+  <ul>
+    <li>A click fires on <b>press</b>; release fires <code>OnTouchEnd</code>. The object needs a <code>clickable</code> property.</li>
+    <li>Collision keys (both sides) can be an <b>instance id</b>, a <b>C3 type</b> or a <b>family</b>.</li>
+    <li>If two keys expand to the same collider pair, only the last one wins — lists are not merged. The converter avoids this by listing members individually.</li>
+  </ul>
+  <h2>Functions</h2>
+<pre><code>"Functions": { "RefreshUIEnergyBar": [
+  { "op": "SetText", "TargetObjectId": "EnergyText", "params": { "text": "Wallet.Energy", "evaluateExpression": true } } ] }
+
+{ "op": "CallFunction", "TargetObjectId": "", "params": { "name": "RefreshUIEnergyBar" } }</code></pre>
+  <p>A normal function call waits for the function to finish. Names starting <code>async_</code> or ending <code>_async</code> are fire-and-forget. <code>onCompleteFunction</code> params on PlayAnimation, tweens and SetVideoStage queue the function as a new batch.</p>
+  <h2>TickEvents: the per-frame event sheet</h2>
+<pre><code>"TickEvents": [ {
+  "conditions": [ { "kind": "compare", "path": "tmp_spinning", "comparator": "eq", "value": 1 } ],
+  "modifiers":  ["once"],
+  "actions":    [ { "op": "PlayAudio", "TargetObjectId": "", "params": { "sound": "spin_start" } } ],
+  "subEvents":  [], "elseEvents": []
+} ]</code></pre>
+  <ul>
+    <li>All conditions must be true. Kinds: <code>always</code>, <code>compare</code>, <code>between</code>, <code>bool</code>, <code>isnan</code>, <code>isTouching</code>, <code>isDragging</code>, <code>and</code>, <code>or</code>, <code>not</code>.</li>
+    <li>Modifiers: <code>once</code> fires on the rising edge only; <code>every-1s</code> / <code>every-2.5s</code> throttles; none fires every frame while true.</li>
+    <li><code>subEvents</code> run only when the parent matched; <code>elseEvents</code> only when it did not (C3 Else).</li>
+    <li>Thresholds can be expressions via <code>valueExpr</code>, <code>lowExpr</code>, <code>highExpr</code>.</li>
+  </ul>
+  <div class="note warn"><p><b>Two spellings.</b> In TickEvents, <code>and</code>/<code>or</code> use <code>children</code> and <code>not</code> uses <code>child</code>. In the <code>Condition</code> op they are <code>conditions</code> and <code>condition</code>.</p></div>
+  <h2>Timers, signals, listeners</h2>
+<pre><code>"Timers": [ { "timerId": "disappear_timer", "duration": 3000,
+  "onComplete": [ { "op": "SetActive", "TargetObjectId": "Peg_Disappearing_01", "params": { "active": false } } ] } ],
+"SignalListeners": [ { "tag": "BallReady", "actions": [ … ] } ],
+"AjaxListeners":   [ { "tag": "steal_crash_save", "onSuccess": true,
+  "actions": [ { "op": "JsonParse", "TargetObjectId": "SaveJSON", "params": { "json": "AJAX.LastData" } } ] } ],
+"Listeners": [ { "eventName": "tween_finished", "filter": { "tag": "wheelSpin" }, "actions": [ … ] } ]</code></pre>
+  <p>Timers do nothing until <code>StartTimer</code>; RoundEnd and ResetLevelObjects reset them. <code>Signal</code> is not buffered: nobody waiting means nothing happens.</p>
+  <h2>eventRecording: counters without ops</h2>
+<pre><code>"eventRecording": [
+  { "eventType": "RoundStart", "key": "currentRound", "mode": "setRound" },
+  { "eventType": "TriggerCollide", "src": "Ball", "dest": "Bucket_Win", "key": "wins", "mode": "increment", "value": 1 }
+]</code></pre>
+  <p>Modes: <code>increment</code>, <code>setRound</code>, <code>flag</code>. Key templates <code>{round}</code>, <code>{src}</code>, <code>{dest}</code>. <code>src</code>/<code>dest</code> are exact ids or rules groups — not C3 families.</p>
+</section>
+
+<!-- ===================== FLOW ===================== -->
+<section class="ch" id="ch-flow" data-t="Logic, picking and loops" data-l="Core">
+  <h1>If, loop and "pick the right objects"</h1>
+  <h2>Condition (if / else)</h2>
+<pre><code>{ "op": "Condition", "TargetObjectId": "", "params": {
+  "condition": { "kind": "and", "conditions": [
+      { "kind": "compare", "path": "score", "comparator": "gte", "value": 3 },
+      { "kind": "not", "condition": { "kind": "bool", "path": "door_open", "expected": true } } ] },
+  "operations":     [ { "op": "VariableAction", "TargetObjectId": "", "params": { "path": "door_open", "value": true } } ],
+  "elseOperations": [ { "op": "PlayAudio", "TargetObjectId": "", "params": { "sound": "locked" } } ] } }</code></pre>
+  <table class="stack"><thead><tr><th>kind</th><th>Fields</th></tr></thead><tbody>
+  <tr><td><code>always</code></td><td>—</td></tr>
+  <tr><td><code>compare</code></td><td><code>path</code> (expression), <code>comparator</code> eq/neq/gt/gte/lt/lte, <code>value</code> or <code>valueExpr</code></td></tr>
+  <tr><td><code>between</code></td><td><code>path</code>, <code>low</code>/<code>high</code> (or <code>lowExpr</code>/<code>highExpr</code>), <code>inclusive</code></td></tr>
+  <tr><td><code>bool</code></td><td><code>path</code>, <code>expected</code></td></tr>
+  <tr><td><code>time</code></td><td>Seconds since level start vs <code>value</code></td></tr>
+  <tr><td><code>isnan</code></td><td><code>valueExpr</code></td></tr>
+  <tr><td><code>collectioncount</code></td><td><code>collectionId</code>, <code>objectRef</code> (default <code>$peer</code>), <code>comparator</code>, <code>value</code></td></tr>
+  <tr><td><code>isTouching</code> / <code>isDragging</code></td><td><code>target</code></td></tr>
+  <tr><td><code>and</code> / <code>or</code> / <code>not</code></td><td><code>conditions</code> list / <code>condition</code></td></tr>
+  </tbody></table>
+  <p><code>ConditionalLevelProgress</code> looks similar but is a <b>fire-once watcher</b>: its <code>elseOperations</code> never run.</p>
+  <h2>Loops</h2>
+<pre><code>{ "op": "Repeat",  "TargetObjectId": "", "params": { "count": 5, "operations": [ … ] } }
+{ "op": "For",     "TargetObjectId": "", "params": { "name": "i", "start": 0, "end": 4,
+  "operations": [ { "op": "ArrayPush", "TargetObjectId": "arr1", "params": { "value": "loopindex(\"i\") * 10" } } ] } }
+{ "op": "ForEach", "TargetObjectId": "", "params": { "family": "Pegs", "operations": [
+  { "op": "PlayAnimation", "TargetObjectId": "$self", "params": { "trigger": "Pop" } } ] } }</code></pre>
+  <p><code>StopLoop</code> ends the innermost loop before its next iteration. <code>For</code>'s end is inclusive. In <code>ForEach</code>, <code>$self</code> is the current instance.</p>
+  <h2>Picking (C3 "selected objects")</h2>
+  <p>In C3, conditions <i>pick</i> instances and later actions apply only to the picked ones. Pick ops do the same: they narrow a family or type for the rest of the batch.</p>
+<pre><code>[ { "op": "PickByComparison",   "TargetObjectId": "", "params": { "family": "Pegs", "left": "Pegs.X", "op": "&gt;", "right": "Cannon.X + 100" } },
+  { "op": "PickRandomInstance", "TargetObjectId": "", "params": { "family": "Pegs" } },
+  { "op": "SetActive",          "TargetObjectId": "Pegs", "params": { "active": false } } ]</code></pre>
+  <ul>
+    <li>Pick and loop ops take the family in <code>params.family</code> with <code>TargetObjectId: ""</code>.</li>
+    <li><b>A pick that matches nothing stops the rest of the batch</b> — even unrelated ops. Wrap optional picks in a <code>Condition</code> or function to scope them.</li>
+    <li>Picks are copied into nested lists and never leak back out.</li>
+    <li>When an event is triggered by a family member, targeting that family picks just that instance (implicit pick).</li>
+    <li><code>Pegs.X</code> inside params during a family fan-out reads the trigger, not each instance — use <code>ForEach</code> for per-instance values.</li>
+  </ul>
+</section>
+
+<!-- ===================== PROGRESS ===================== -->
+<section class="ch" id="ch-progress" data-t="Variables and saving" data-l="Core">
+  <h1>Variables live in LevelProgress</h1>
+  <p class="lede">LevelProgress is one flat dictionary per level. Keys use dots by convention: <code>inca.build.pillar.upgrade.current</code>.</p>
+  <h2>The life of a variable</h2>
+  <ol class="tl">
+    <li><b>Load</b><span>Saved value from the server, else <code>defaultLevelProgress</code>. <code>nonPersistedVariables</code> reset.</span></li>
+    <li><b>Write</b><span><code>VariableAction</code> set / add / subtract, or eventRecording, or <code>SaveCollectionState</code>.</span></li>
+    <li><b>React</b><span>Rules re-evaluate; non-<code>tmp_</code> writes wake <code>ConditionalLevelProgress</code> watchers.</span></li>
+    <li class="r"><b>Save</b><span>Non-<code>tmp_</code> writes schedule an upload 1 s later. RoundEnd and LevelClean upload whatever changed.</span></li>
+  </ol>
+  <h2>Kinds of variable</h2>
+  <table class="stack"><thead><tr><th>Kind</th><th>Where</th><th>Lifetime</th></tr></thead><tbody>
+  <tr><td>Progress variable</td><td>LevelProgress, e.g. <code>score</code></td><td>Saved to server</td></tr>
+  <tr><td><code>tmp_</code> variable</td><td>LevelProgress, e.g. <code>tmp_pegsHitAmount</code></td><td>Never uploaded; list in nonPersisted to reset each load</td></tr>
+  <tr><td>Instance variable</td><td>On an object (<code>Obj.hits</code>)</td><td>Re-seeded every round reset</td></tr>
+  <tr><td>Wallet</td><td><code>Wallet.Coins</code> (read-only in expressions)</td><td>Server; changed by AJAX wallet writes</td></tr>
+  <tr><td>Dictionary / Array / JSON</td><td>Plugin stores</td><td>Whole level, not reset per round</td></tr>
+  <tr><td>Collections</td><td>Runtime id lists</td><td>Cleared by ResetLevelObjects</td></tr>
+  </tbody></table>
+  <h2>VariableAction in practice</h2>
+<pre><code>{ "op": "VariableAction", "TargetObjectId": "", "params": { "path": "score", "verb": "add", "value": 1 } }
+{ "op": "VariableAction", "TargetObjectId": "", "params": { "path": "tmp_bonus", "value": "BetMultiplier * 5" } }
+{ "op": "VariableAction", "TargetObjectId": "", "params": { "path": "door_open", "value": true } }
+{ "op": "VariableAction", "TargetObjectId": "", "params": { "path": "lastArea", "value": "\"Inca\"" } }</code></pre>
+  <div class="note warn"><p><b>Reading a missing key writes it.</b> In C#, <code>LevelProgress.GetParam</code> stores the default when the key is missing, so it becomes "dirty" and is uploaded. Rules reading a missing <code>paramPath</code> do the same.</p></div>
+  <h2>Wallet writes</h2>
+  <p>Coins and shields change through <code>AjaxRequest</code> POSTs with a <code>{"Wallet": {…}}</code> body. With fast launch on, such writes are queued locally and reported as successful next frame with <code>AJAX.LastData</code> = the request body, so content must not read server-only fields from a write's response.</p>
+</section>
+
+<!-- ===================== RULES ===================== -->
+<section class="ch" id="ch-rules" data-t="The rules engine" data-l="Advanced">
+  <h1>Rules count events and fire functions</h1>
+  <p class="lede">After every event and every progress change, the RulesEngine checks each rule; a true rule runs its <code>triggerFunction</code> from the rules file's <code>functions</code>.</p>
+  <table class="stack"><thead><tr><th>kind</th><th>Checks</th><th>Example</th></tr></thead><tbody>
+  <tr><td><code>cumulativeEventCondition</code></td><td>How many times src → action → dest happened</td><td>Ball collided with any of AllPegs ≥ 7</td></tr>
+  <tr><td><code>levelParameterCondition</code></td><td><code>roundNumber</code></td><td>Round ≥ 3</td></tr>
+  <tr><td><code>levelProgressCondition</code></td><td>A LevelProgress key (as int)</td><td><code>animData.pillar.phase</code> ≥ 2</td></tr>
+  <tr><td><code>orchestrator</code></td><td>AND / OR of other rules' conditions</td><td>hitSevenPegs AND roundThree</td></tr>
+  </tbody></table>
+  <p>Event keys look like <code>Ball:Collide:Peg_01</code> or <code>Launch_Button:Click:</code>. They use instance ids, never families — group instances with <code>groups</code>. Collisions can be counted from both sides.</p>
+<pre><code>{ "id": "r_orch", "name": "combo", "kind": "orchestrator", "triggerFunction": "hideUFO", "isTriggeredOnce": true,
+  "orchestration": [ { "joinerBefore": null,  "refId": "r_event_group_pegs" },
+                     { "joinerBefore": "AND", "refId": "r_param_round_three" } ] }</code></pre>
+  <ul>
+    <li><code>isTriggeredOnce: true</code> fires once until <code>LevelEnd</code> resets fired rules.</li>
+    <li>Only <code>Click</code>, <code>Collide</code>, <code>TriggerCollide</code> can be counted; for TouchEnd/Drag use eventRecording + a progress rule.</li>
+    <li>eventRecording runs before rules, so a progress rule sees the value just recorded.</li>
+  </ul>
+</section>
+
+<!-- ===================== PHYSICS ===================== -->
+<section class="ch" id="ch-physics" data-t="Ball physics" data-l="Advanced">
+  <h1>The ball runs its own deterministic physics</h1>
+  <p class="lede">The same launch always lands in the same bucket. To guarantee that, the ball ignores Unity physics and runs a fixed-point (Q16.16) simulation on a fixed tick of about 0.02 s.</p>
+  <h2>How a level enters the sim</h2>
+  <p>If the ball prefab has a <b>Dynamic</b> Rigidbody2D and the linkage gives it a <code>RigidBody</code> property, the body is made kinematic and <code>BallPhysicsBody</code> is added. That starts <code>PhysicsTickSystem</code> and snapshots every other collider (circles, boxes, polygons) into a fixed-point registry. The sim stays on for the whole level.</p>
+  <h2>One tick</h2>
+  <ol class="tl">
+    <li><b>Frame++</b><span>Then scheduled actions, peg disables, collider toggles, trigger-zone growth.</span></li>
+    <li><b>Participants</b><span>Slide rider, aura, explosion pegs — sorted by a stable key.</span></li>
+    <li><b>Queued events</b><span>Collisions from last tick dispatched in stable order; contacts with a peg that died meanwhile are dropped.</span></li>
+    <li class="r"><b>Integrate</b><span>Gravity, speed cap, up to 5 swept bounces; hits published; position mirrored to the transform.</span></li>
+  </ol>
+  <h2>How ops change in the sim</h2>
+  <table class="stack"><thead><tr><th>Op</th><th>In a sim level</th></tr></thead><tbody>
+  <tr><td>Any batch</td><td>Runs synchronously, stamped with the event's physics frame.</td></tr>
+  <tr><td><code>Delay</code></td><td>The rest of the batch is scheduled on a future frame.</td></tr>
+  <tr><td><code>SetActive</code>, <code>SetPhysics</code></td><td>Deferred at least one tick.</td></tr>
+  <tr><td><code>StartTimer</code></td><td>Uses tick timers, not TimerService.</td></tr>
+  <tr><td><code>AddForce</code> / <code>SetRigidBody</code></td><td>Impulse / simulating flag on the fixed-point body.</td></tr>
+  <tr><td>Ranges, <code>random()</code></td><td>Seeded deterministic random.</td></tr>
+  <tr><td>Other async ops</td><td>Push the rest of the batch off the deterministic path.</td></tr>
+  </tbody></table>
+  <div class="note warn"><p><b>Rules for this area.</b> Never decide a ball outcome from transforms, Physics2D queries or render timing. Change pegs through ops, not direct SetActive. Collider shapes are snapshotted at build: pegs moved by ops later are invisible to the ball. One ball per level. A new tick participant needs re-registering on round reset.</p></div>
+  <h2>Slides and auras</h2>
+  <p><code>BuildSlideConnections</code> links <code>ConnectionPointComponent</code>s into rails the ball can ride (<code>BallChainRider</code>, tuned by <code>SetSlideConfig</code>). <code>SetAuraProgress</code> drives the ball's aura. Dev tools: <code>BallLaunchOverrideUI</code> (determinism sweeps) and <code>BallLaunchSequence</code> (scripted launches) override AddForce unless <code>ignoreSimValues</code> is true.</p>
+</section>
+
+<!-- ===================== ASSETS ===================== -->
+<section class="ch" id="ch-assets" data-t="Assets, windows and audio" data-l="Advanced">
+  <h1>Bundles, windows and sound</h1>
+  <h2>Asset bundles are reference-counted</h2>
+  <p>Every bundle has a set of <b>owners</b>. It unloads only when the last owner lets go.</p>
+<pre><code>await assetMgr.RegisterAsync(ownerId, descriptors, ct);
+GameObject prefab = assetMgr.GetPrefab(assetKey);
+assetMgr.RemoveOwner(ownerId);</code></pre>
+  <table class="stack"><thead><tr><th>Owner</th><th>Registered by</th></tr></thead><tbody>
+  <tr><td><code>{levelId}</code></td><td>LevelLoadCommand: objects, windows, audio. Released on clean.</td></tr>
+  <tr><td><code>transition</code></td><td>TransitionCommand keeps the overlay alive across the swap.</td></tr>
+  <tr><td><code>windows</code>, <code>slots</code>, <code>rewardSummary</code></td><td>OpenWindow, OpenMinigame, ShowRewardSummary (session-long).</td></tr>
+  <tr><td><code>alwaysFetch</code>, <code>residentMachine:*</code></td><td>Prefetch: shared bundles and up to 3 machines stay loaded.</td></tr>
+  </tbody></table>
+  <h2>Windows</h2>
+  <ul>
+    <li>Window prefabs open under a world-space canvas. A window prefab must have <b>no Canvas</b> of its own.</li>
+    <li><code>OpenWindow</code> returns once shown; put follow-ups in <code>onComplete</code> (minigame / reward summary) or a function the window calls.</li>
+    <li><code>OpenWindow</code> cannot download: its <code>windowUrl</code> is collected and loaded by LevelLoadCommand. <code>OpenMinigame</code> and <code>ShowRewardSummary</code> can download.</li>
+  </ul>
+  <h2>Audio</h2>
+  <p>Sounds come from the <b>audio catalog</b>: packs per area plus always-on packs. Content plays them with <code>PlayAudio</code> (group + sound), <code>PlayMusic</code> and, best, <code>SetAudioScene</code> at the start of each level. <code>SetChannelVolume</code>/<code>MuteChannel</code> are player settings saved to the device; use <code>FadeChannel</code> for gameplay ducking.</p>
+</section>
+
+<!-- ===================== OPS ENCYCLOPEDIA ===================== -->
+<section class="ch" id="ch-ops" data-t="Op encyclopedia" data-l="Reference">
+  <h1>All 152 ops</h1>
+  <p class="lede">Search by name or what it does. Open an op for its params, a copyable example and the trap to avoid.</p>
+  <div class="ox"><input type="search" id="oq" placeholder="Search, e.g. tween, collection, wallet" aria-label="Search ops"><select id="ok" aria-label="Kind"><option value="">Sync and async</option><option value="sync">Sync only</option><option value="async">Async only</option></select></div>
+  <div class="chips" id="og"></div>
+  <p class="cnt" id="oc"></p>
+  <div class="oplist" id="ol"></div>
+  <h2>Ease names for DoMove / DoRotate / DoScale</h2>
+  <p><code>linear</code>, and for each of <code>sine quad cubic quart quint expo circ back elastic bounce</code>: <code>easein…</code>, <code>easeout…</code>, <code>easeinout…</code> (e.g. <code>easeoutback</code>). Also <code>flash inflash outflash inoutflash</code>. Unknown names fall back to linear.</p>
+</section>
+
+<!-- ===================== RECIPES ===================== -->
+<section class="ch" id="ch-recipes" data-t="Cookbook" data-l="Reference">
+  <h1>Recipes you will reuse</h1>
+  <h3>Launch the ball</h3>
+<pre><code>"Launch_Button": { "OnClick": [
+  { "op": "PlayAnimation", "TargetObjectId": "Launch_Button", "params": { "trigger": "OnClick" } },
+  { "op": "SetPosition",   "TargetObjectId": "Ball", "params": { "x": 724, "y": 550 } },
+  { "op": "SetRigidBody",  "TargetObjectId": "Ball", "params": { "enabled": true, "mass": 1 } },
+  { "op": "AddForce",      "TargetObjectId": "Ball", "params": { "strength": [7.0, 10.0], "angle": [150.0, 210.0] } },
+  { "op": "SetClickable",  "TargetObjectId": "Launch_Button", "params": { "enable": false } } ] }</code></pre>
+  <h3>Bucket ends the round</h3>
+<pre><code>"OnTriggerCollide": { "Bucket_1_Attack": [
+  { "op": "PlayAnimation", "TargetObjectId": "Bucket_1_Attack", "params": { "trigger": "OnTriggerCollide" } },
+  { "op": "Delay", "TargetObjectId": "", "params": { "ms": 50 } },
+  { "op": "SetActive", "TargetObjectId": "Ball", "params": { "active": false } },
+  { "op": "Delay", "TargetObjectId": "", "params": { "ms": 1000 } },
+  { "op": "RoundEnd", "TargetObjectId": "Bucket_1_Attack" },
+  { "op": "ResetLevelObjects", "TargetObjectId": "" } ] }</code></pre>
+  <h3>Count hit pegs, then knock them all down</h3>
+<pre><code>"OnCollide": { "Pegs": [
+  { "op": "PlayAnimation",   "TargetObjectId": "$peer", "params": { "trigger": "OnCollide" } },
+  { "op": "AddToCollection", "TargetObjectId": "$peer", "params": { "collectionId": "hitPegs" } },
+  { "op": "VariableAction",  "TargetObjectId": "", "params": { "path": "tmp_pegsHitAmount", "verb": "add", "value": 1 } } ] }
+
+"Functions": { "knockDownHitPegs": [
+  { "op": "PlayAnimation", "TargetCollectionId": "hitPegs", "collectionIntervalMs": 80, "params": { "trigger": "KnockDown" } },
+  { "op": "ResetCollection", "TargetObjectId": "", "params": { "collectionId": "hitPegs" } } ] }</code></pre>
+  <h3>Bumper disappears on its second hit</h3>
+<pre><code>{ "op": "CollectionConditional", "TargetObjectId": "Bumper_Regular_01", "params": {
+  "collectionId": "hit_bumpers",
+  "operations":     [ { "op": "SetActive", "TargetObjectId": "Bumper_Regular_01", "params": { "active": false } } ],
+  "elseOperations": [ { "op": "AddToCollection", "TargetObjectId": "Bumper_Regular_01", "params": { "collectionId": "hit_bumpers" } } ] } }</code></pre>
+  <h3>Run something after an animation</h3>
+<pre><code>{ "op": "PlayAnimation", "TargetObjectId": "Pillar", "params": {
+  "trigger": "PhaseShift", "animationFlag": "PhaseShiftComplete", "onCompleteFunction": "OnPillarPhaseShifted" } }</code></pre>
+  <h3>Build-screen upgrade button</h3>
+<pre><code>{ "op": "Condition", "TargetObjectId": "", "params": {
+  "condition": { "kind": "bool", "path": "inca.build.guy.upgrade.damaged", "expected": true },
+  "operations": [ { "op": "PlayAnimation", "TargetObjectId": "button_guy", "params": { "trigger": "OnClick" } } ],
+  "elseOperations": [
+    { "op": "VariableAction", "TargetObjectId": "", "params": { "path": "inca.build.guy.upgrade.current", "verb": "add", "value": 1 } },
+    { "op": "PlayAnimation", "TargetObjectId": "build_inca_guy", "params": { "trigger": "OnPlay" } } ] } }</code></pre>
+  <h3>Server call and response</h3>
+<pre><code>{ "op": "AjaxRequest", "TargetObjectId": "", "params": { "tag": "steal_crash_save",
+  "url": "https://kononagames.info/api/player/level?user_id=User.Id&amp;level_id=Level.Id",
+  "method": "\"POST\"", "body": "{\"firstStealEver\":1}" } }
+
+"AjaxListeners": [ { "tag": "steal_crash_save", "onSuccess": true,
+  "actions": [ { "op": "JsonParse", "TargetObjectId": "SaveJSON", "params": { "json": "AJAX.LastData" } } ] } ]</code></pre>
+  <h3>Live energy text every second</h3>
+<pre><code>"TickEvents": [ { "conditions": [], "modifiers": ["every-1s"],
+  "actions": [ { "op": "CallFunction", "TargetObjectId": "", "params": { "name": "RefreshUIEnergyBar" } } ] } ]</code></pre>
+  <h3>Go to the build screen with a transition</h3>
+<pre><code>{ "op": "Transition", "TargetObjectId": "", "params": {
+  "transitionObjectId": "Transition_Overlay", "nextLevelId": "@area.build", "nextMode": "Build",
+  "exitAnimTrigger": "Exit", "carryVariables": "BetMultiplier" } }</code></pre>
+</section>
+
+<!-- ===================== PITFALLS ===================== -->
+<section class="ch" id="ch-pitfalls" data-t="Pitfalls checklist" data-l="Reference">
+  <h1>Check these before asking why it doesn't work</h1>
+  <table class="stack"><thead><tr><th>Symptom</th><th>Likely cause</th></tr></thead><tbody>
+  <tr><td>Op silently does nothing</td><td>Target id not found (typo, wrong case, object in another mode) and the op is not target-optional.</td></tr>
+  <tr><td>Rest of the list never runs</td><td>A Pick matched nothing (aborts the batch), three ops failed in a row, or a tween is blocking and paused.</td></tr>
+  <tr><td>Ops run in the wrong order</td><td>They are in different batches (each event is its own batch), or <code>onCompleteFunction</code> queued a new batch.</td></tr>
+  <tr><td>Next op waits for an animation-less tween</td><td>DoMove/DoRotate/DoScale block by default — add <code>"wait": false</code>.</td></tr>
+  <tr><td>AddForce always uses 100</td><td>Int range <code>[7, 10]</code> on a float param. Write <code>[7.0, 10.0]</code>.</td></tr>
+  <tr><td>Bool param ignored</td><td><code>1</code>/<code>0</code> instead of <code>true</code>/<code>false</code>.</td></tr>
+  <tr><td>Text shows 0</td><td>A plain word was evaluated as a missing variable. Quote literals: <code>"\"Hello\""</code>.</td></tr>
+  <tr><td><code>LoopIndex("i")</code> gives 0</td><td>Function names are lowercase: <code>loopindex</code>.</td></tr>
+  <tr><td>Weighted trigger list does nothing</td><td>Nested arrays are dropped by the JSON converter.</td></tr>
+  <tr><td>Variable not saved</td><td>Its name starts with <code>tmp_</code>, or it is listed in nonPersistedVariables.</td></tr>
+  <tr><td>Else branch never runs</td><td>You used ConditionalLevelProgress (a watcher). Use Condition.</td></tr>
+  <tr><td>Object stays hidden after reset</td><td>Intro hid it — Intro deactivation sticks.</td></tr>
+  <tr><td>Window never opens</td><td>OpenWindow bundle not pre-registered, or ShowRewardSummary with all amounts ≤ 0.</td></tr>
+  <tr><td>WaitForAnimation hangs</td><td>Deprecated: use PlayAnimation + animationFlag + onCompleteFunction.</td></tr>
+  <tr><td>Peg moved by an op is ignored by the ball</td><td>Colliders are snapshotted at build in sim levels.</td></tr>
+  <tr><td>Collision ops from one key vanished</td><td>Two keys expand to the same collider pair; the last wins.</td></tr>
+  <tr><td>Nothing after AdvanceArea / UnloadLevel</td><td>They tear the level down — make them the last op.</td></tr>
+  <tr><td>Old ops <code>IncrementLevelParam</code> / <code>SetBoolLevelParam</code></td><td>Removed. Use VariableAction.</td></tr>
+  <tr><td>JsonForEach actions ignored</td><td><code>actions</code> must be a JSON-encoded string.</td></tr>
+  <tr><td>Time feels frozen in the next level</td><td>SetTimeScale is never reset automatically.</td></tr>
+  </tbody></table>
+</section>
+
+<!-- ===================== GLOSSARY ===================== -->
+<section class="ch" id="ch-glossary" data-t="Glossary" data-l="Reference">
+  <h1>Glossary</h1>
+  <dl class="gl" id="gl"></dl>
+</section>
+
+<!-- ===================== QUIZ ===================== -->
+<section class="ch" id="ch-quiz" data-t="Check yourself" data-l="Reference">
+  <h1>Check yourself</h1>
+  <p class="lede">Twelve questions across the whole manual. Answers explain themselves.</p>
+  <p class="score" id="qs"></p>
+  <div id="qz"></div>
+  <button class="btn alt" id="qr">Reset answers</button>
+</section>
+
+</main>
+</div>
+<script src="ops.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let store = {}; try { store = JSON.parse(localStorage.getItem('kgm') || '{}'); } catch (e) { store = {}; }
+const save = () => { try { localStorage.setItem('kgm', JSON.stringify(store)); } catch (e) {} };
+store.done = store.done || {};
+
+/* JSON highlighter for code blocks */
+const hl = txt => esc(txt).replace(/(&quot;(?:[^&]|&(?!quot;))*?&quot;)(\s*:)?|\b(true|false|null)\b|(-?\b\d+(?:\.\d+)?\b)/g,
+  (m, s, colon, b, n) => s ? (colon ? `<span class="k">${s}</span>${colon}` : `<span class="s">${s}</span>`) : b ? `<span class="b">${b}</span>` : `<span class="n">${n}</span>`);
+const addCopy = pre => { if (pre.querySelector('.copy') || pre.id === 'anat') return; const b = document.createElement('button'); b.className = 'copy'; b.type = 'button'; b.textContent = 'Copy';
+  b.onclick = () => { navigator.clipboard?.writeText(pre.querySelector('code').innerText).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1200); }).catch(() => { b.textContent = 'Select and copy'; }); }; pre.appendChild(b); };
+const paint = root => root.querySelectorAll('pre:not(#anat) code:not(.p)').forEach(c => { c.innerHTML = hl(c.textContent); c.classList.add('p'); addCopy(c.parentElement); });
+
+/* chapters + nav */
+const chs = $$('.ch').map(s => ({ id: s.id.slice(3), t: s.dataset.t, l: s.dataset.l, el: s }));
+const toc = $('#toc');
+let lvl = '';
+toc.innerHTML = chs.map(c => { let h = ''; if (c.l !== lvl) { lvl = c.l; h = `<div class="lvl">${esc(lvl)}</div>`; } return h + `<a href="#${c.id}" data-c="${c.id}"><span class="d"></span>${esc(c.t)}</a>`; }).join('');
+chs.forEach((c, i) => {
+  const prev = chs[i - 1], next = chs[i + 1];
+  const d = document.createElement('div');
+  d.innerHTML = `<button class="btn alt mark" data-m="${c.id}"></button><div class="pn">${prev ? `<a href="#${prev.id}"><small>Previous</small>${esc(prev.t)}</a>` : '<span></span>'}${next ? `<a href="#${next.id}" style="text-align:right"><small>Next</small>${esc(next.t)}</a>` : ''}</div>`;
+  c.el.appendChild(d);
+});
+const refreshDone = () => {
+  $$('#toc a').forEach(a => a.classList.toggle('done', !!store.done[a.dataset.c]));
+  $$('[data-m]').forEach(b => b.textContent = store.done[b.dataset.m] ? 'Read ✓ (click to undo)' : 'Mark as read');
+  const n = chs.filter(c => store.done[c.id]).length; $('#prog').textContent = `${n} of ${chs.length} chapters read`;
+};
+document.addEventListener('click', e => { const m = e.target.closest('[data-m]'); if (m) { store.done[m.dataset.m] = !store.done[m.dataset.m]; save(); refreshDone(); } });
+const show = () => {
+  let id = (location.hash || '#start').slice(1);
+  let opn = null;
+  if (id.startsWith('op-')) { opn = id.slice(3); id = 'ops'; }
+  const c = chs.find(x => x.id === id) || chs[0];
+  chs.forEach(x => x.el.classList.toggle('on', x === c));
+  $$('#toc a').forEach(a => a.classList.toggle('on', a.dataset.c === c.id));
+  paint(c.el);
+  document.body.classList.remove('nav');
+  if (opn) { openOp(opn); } else window.scrollTo(0, 0);
+};
+window.addEventListener('hashchange', show);
+$('#menu').onclick = () => document.body.classList.toggle('nav');
+
+/* anatomy */
+const AN = {
+  op: ['"op"', 'The op name — exactly as registered (case matters for readability; lookup ignores case). Here: play an animation trigger.'],
+  tgt: ['"TargetObjectId"', 'Who the op acts on. $peer = the other object in this collision (the peg the ball hit). Could be an id, a child path, a family, $self or "" for none.'],
+  params: ['"params"', 'The op\'s settings. Each op documents its own. trigger fires an Animator trigger; onCompleteFunction queues a linkage function when the clip ends.'],
+  once: ['"triggerOnce"', 'Optional. Fire at most once per round for this op + target + self + peer. ResetLevelObjects re-arms it.']
+};
+$('#anat').addEventListener('click', e => { const s = e.target.closest('[data-a]'); if (!s) return; $$('#anat [data-a]').forEach(x => x.classList.toggle('sel', x === s)); const [h, t] = AN[s.dataset.a]; $('#anatx').innerHTML = `<b><code>${esc(h)}</code></b><p>${esc(t)}</p>`; });
+
+/* stepper */
+const ST = [
+  ['{ "op": "PlayAnimation", "TargetObjectId": "Bucket_1_Attack", "params": { "trigger": "OnTriggerCollide" } }', 'PlayAnimation (sync)', 'The bucket\'s Animator gets the OnTriggerCollide trigger. Sync: finishes instantly, the batch moves on in the same frame.', { bucket: 'catch animation' }],
+  ['{ "op": "Delay", "TargetObjectId": "", "params": { "ms": 50 } }', 'Delay (async)', 'This batch pauses for 50 ms. Other batches (other collisions, tick events) keep running. In this sim level the rest is scheduled a few physics frames later.', { clock: '+50 ms' }],
+  ['{ "op": "SetActive", "TargetObjectId": "Ball", "params": { "active": false } }', 'SetActive (sync)', 'The ball is hidden. In a physics level this is deferred one tick so the simulation and the visuals agree.', { ball: 'hidden' }],
+  ['{ "op": "Delay", "TargetObjectId": "", "params": { "ms": 1000 } }', 'Delay (async)', 'A one-second beat so the player sees the catch.', { clock: '+1050 ms' }],
+  ['{ "op": "RoundEnd", "TargetObjectId": "Bucket_1_Attack" }', 'RoundEnd (sync)', 'Round report saved, round number goes up, RoundStart recordings run, timers stop, changed progress uploads in the background.', { round: '2', upload: 'changed keys sent' }],
+  ['{ "op": "ResetLevelObjects", "TargetObjectId": "" }', 'ResetLevelObjects (sync)', 'triggerOnce, timers and collections cleared; pegs re-enabled; every object back to its layout position, instance variables, physics and animator default. The ball reappears at its start.', { ball: 'visible at start', bucket: 'idle', pegs: 'all reset' }]
+];
+let si = -1;
+const base = { round: '1', ball: 'falling', bucket: 'idle', pegs: '6 hit', clock: '0 ms', upload: '—' };
+const drawStep = () => {
+  $('#stl').innerHTML = ST.map((s, i) => `<li class="${i === si ? 'cur' : i < si ? 'past' : ''}">${esc(s[0])}</li>`).join('');
+  const st = Object.assign({}, base); for (let i = 0; i <= si; i++) Object.assign(st, ST[i][3]);
+  $('#stt').textContent = si < 0 ? 'Ready' : ST[si][1]; $('#std').textContent = si < 0 ? 'The ball has just entered the bucket. Press Next to run the first op.' : ST[si][2];
+  $('#sts').innerHTML = [['Round', st.round], ['Ball', st.ball], ['Bucket', st.bucket], ['Pegs', st.pegs], ['Batch clock', st.clock], ['Upload', st.upload]].map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('');
+  $('#stp').disabled = si < 0; $('#stn').disabled = si >= ST.length - 1;
+};
+$('#stn').onclick = () => { si = Math.min(ST.length - 1, si + 1); drawStep(); };
+$('#stp').onclick = () => { si = Math.max(-1, si - 1); drawStep(); };
+$('#str').onclick = () => { si = -1; drawStep(); };
+drawStep();
+
+/* op encyclopedia */
+const OPS = window.OPS || [];
+const groups = [...new Set(OPS.map(o => o.g))];
+let og = '';
+const tgtTxt = { object: 'Needs an object target (id, $self, $peer, child path, type or family)', none: 'No target — use "TargetObjectId": ""', opt: 'Target optional, or names a store / instance' };
+$('#og').innerHTML = `<button class="chip on" data-g="">All<small>${OPS.length}</small></button>` + groups.map(g => `<button class="chip" data-g="${esc(g)}">${esc(g)}<small>${OPS.filter(o => o.g === g).length}</small></button>`).join('');
+$('#og').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; og = b.dataset.g; $$('#og .chip').forEach(x => x.classList.toggle('on', x === b)); drawOps(); });
+const opHtml = o => `<div class="op" id="op-${esc(o.n)}"><button type="button" aria-expanded="false"><span class="nm">${esc(o.n)}</span><span class="bd g">${esc(o.g)}</span><span class="bd ${o.k === 'async' ? 'a' : 'y'}">${o.k}</span><span class="sm">${esc(o.d.split('. ')[0].replace(/\.$/, ''))}.</span></button><div class="body">
+  <p>${esc(o.d)}</p><p class="cnt">${esc(tgtTxt[o.t] || '')}</p>
+  ${o.p.length ? `<table class="stack"><thead><tr><th>Param</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody>${o.p.map(p => `<tr><td><code>${esc(p[0])}</code></td><td>${esc(p[1])}</td><td>${esc(p[2])}</td><td>${esc(p[3])}</td></tr>`).join('')}</tbody></table>` : '<p class="cnt">No params.</p>'}
+  <pre><code>${esc(JSON.stringify(o.ex, null, 2).replace(/"__F([-\d.]+)__"/g, '$1'))}</code></pre>${o.tip ? `<p class="tip">${esc(o.tip)}</p>` : ''}</div></div>`;
+const drawOps = () => {
+  const q = $('#oq').value.trim().toLowerCase(), k = $('#ok').value;
+  const list = OPS.filter(o => (!og || o.g === og) && (!k || o.k === k) && (!q || (o.n + ' ' + o.g + ' ' + o.d + ' ' + o.p.map(p => p[0]).join(' ')).toLowerCase().includes(q)));
+  $('#ol').innerHTML = list.map(opHtml).join('') || '<p>No op matches. Try a shorter word.</p>';
+  $('#oc').textContent = `${list.length} of ${OPS.length} ops`;
+};
+$('#oq').addEventListener('input', drawOps); $('#ok').addEventListener('change', drawOps);
+$('#ol').addEventListener('click', e => { const b = e.target.closest('.op>button'); if (!b) return; const op = b.parentElement; op.classList.toggle('open'); b.setAttribute('aria-expanded', op.classList.contains('open')); paint(op); });
+const openOp = n => { $('#oq').value = ''; og = ''; $$('#og .chip').forEach((x, i) => x.classList.toggle('on', i === 0)); drawOps(); const el = document.getElementById('op-' + n); if (el) { el.classList.add('open'); paint(el); el.scrollIntoView({ block: 'start' }); } };
+drawOps();
+
+/* global search */
+$('#q').addEventListener('input', () => {
+  const q = $('#q').value.trim().toLowerCase(); if (q.length < 2) { $('#sres').innerHTML = ''; return; }
+  const ops = OPS.filter(o => o.n.toLowerCase().includes(q)).slice(0, 8).map(o => `<a href="#op-${esc(o.n)}">${esc(o.n)}<small>op</small></a>`);
+  const hs = []; chs.forEach(c => c.el.querySelectorAll('h1,h2,h3').forEach(h => { if (h.textContent.toLowerCase().includes(q) && hs.length < 8) hs.push(`<a href="#${c.id}">${esc(h.textContent)}<small>${esc(c.t)}</small></a>`); }));
+  $('#sres').innerHTML = ops.concat(hs).join('') || '<p class="cnt">No matches</p>';
+});
+
+/* expression playground (teaching copy) */
+const VARS = { score: 7, tmp_bonus: 3, BetMultiplier: 2, door_open: true, lastArea: 'Inca', User: { Id: 'u_8f21', Level: 4 }, Wallet: { Coins: 12500, Energy: 38, EnergyMax: 50, Shield: 2 }, Level: { Id: 'Inca_Machine' }, Area: { Id: 'Inca', Index: 0, Progression: 3, HasNext: 1 }, Ball: { X: 720, Y: 400, Angle: 0 }, Peg_Regular_A_01: { X: 412, Y: 1180, hits: 2 } };
+$('#exv').value = JSON.stringify(VARS, null, 2);
+const lex = s => { const t = []; let i = 0; while (i < s.length) { const c = s[i];
+  if (/\s/.test(c)) { i++; continue; }
+  if (/[0-9.]/.test(c) && /[0-9]/.test(s[i + 1] ?? c)) { let j = i; while (j < s.length && /[0-9.]/.test(s[j])) j++; t.push(['n', parseFloat(s.slice(i, j))]); i = j; continue; }
+  if (c === '"') { let j = i + 1, v = ''; while (j < s.length) { if (s[j] === '"' && s[j + 1] === '"') { v += '"'; j += 2; continue; } if (s[j] === '\\' && s[j + 1] === '"') { v += '"'; j += 2; continue; } if (s[j] === '"') break; v += s[j++]; } if (j >= s.length) throw Error('Unclosed string'); t.push(['s', v]); i = j + 1; continue; }
+  if (/[A-Za-z_$]/.test(c)) { let j = i; while (j < s.length && /[A-Za-z0-9_$]/.test(s[j])) j++; t.push(['i', s.slice(i, j)]); i = j; continue; }
+  const two = s.slice(i, i + 2); if (['<=', '>=', '<>', '!=', '=='].includes(two)) { t.push(['o', two]); i += 2; continue; }
+  if ('+-*/%&=<>?:(),.'.includes(c)) { t.push(['o', c]); i++; continue; }
+  throw Error('Unexpected "' + c + '"'); } return t; };
+const num = v => typeof v === 'number' ? v : typeof v === 'boolean' ? (v ? 1 : 0) : (isFinite(+v) && v !== '' ? +v : 0);
+const str = v => typeof v === 'number' ? (Number.isInteger(v) ? String(v) : String(+v.toFixed(10))) : typeof v === 'boolean' ? (v ? '1' : '0') : String(v);
+const FN = { random: (a, b) => { if (b === undefined) { b = a; a = 0; } const w = Number.isInteger(a) && Number.isInteger(b); return w ? Math.floor(a + Math.random() * (b - a + 1)) : a + Math.random() * (b - a); },
+  floor: Math.floor, ceil: Math.ceil, round: Math.round, abs: Math.abs, sqrt: Math.sqrt, min: Math.min, max: Math.max, pow: Math.pow,
+  sin: d => Math.sin(d * Math.PI / 180), cos: d => Math.cos(d * Math.PI / 180), tan: d => Math.tan(d * Math.PI / 180), atan2: (y, x) => Math.atan2(y, x) * 180 / Math.PI,
+  lerp: (a, b, t) => a + (b - a) * t, clamp: (v, a, b) => Math.min(Math.max(v, a), b), distance: (a, b, c, d) => Math.hypot(c - a, d - b), angle: (a, b, c, d) => Math.atan2(d - b, c - a) * 180 / Math.PI,
+  str: v => str(v), int: v => Math.trunc(num(v)), len: s => str(s).length, lowercase: s => str(s).toLowerCase(), lower: s => str(s).toLowerCase(), uppercase: s => str(s).toUpperCase(), upper: s => str(s).toUpperCase(),
+  left: (s, n) => str(s).slice(0, n), right: (s, n) => n > 0 ? str(s).slice(-n) : '', mid: (s, i, n) => str(s).substr(i, n), find: (s, f) => str(s).indexOf(str(f)), replace: (s, a, b) => str(s).split(str(a)).join(str(b)), trim: s => str(s).trim(),
+  tokenat: (s, i, sep = ',') => str(s).split(str(sep))[i] ?? '', tokencount: (s, sep = ',') => str(s).split(str(sep)).length };
+const STRFN = ['str', 'len', 'lowercase', 'lower', 'uppercase', 'upper', 'left', 'right', 'mid', 'find', 'replace', 'trim', 'tokenat', 'tokencount'];
+const evalExpr = (src, vars) => { const t = lex(src); let p = 0; const peek = () => t[p], is = v => t[p] && t[p][0] === 'o' && t[p][1] === v, eat = v => { if (!is(v)) throw Error('Expected "' + v + '"'); p++; };
+  const tern = () => { const c = cmp(); if (is('?')) { p++; const a = tern(); eat(':'); const b = tern(); return num(c) ? a : b; } return c; };
+  const cmp = () => { let l = cat(); while (t[p] && t[p][0] === 'o' && ['=', '==', '<>', '!=', '<', '<=', '>', '>='].includes(t[p][1])) { const o = t[p++][1]; const r = cat(); const s = typeof l === 'string' || typeof r === 'string'; const a = s ? str(l) : num(l), b = s ? str(r) : num(r);
+    l = ({ '=': a === b, '==': a === b, '<>': a !== b, '!=': a !== b, '<': a < b, '<=': a <= b, '>': a > b, '>=': a >= b })[o] ? 1 : 0; } return l; };
+  const cat = () => { let l = add(); while (is('&')) { p++; l = str(l) + str(add()); } return l; };
+  const add = () => { let l = mul(); while (is('+') || is('-')) { const o = t[p++][1]; const r = mul(); l = o === '+' ? num(l) + num(r) : num(l) - num(r); } return l; };
+  const mul = () => { let l = un(); while (is('*') || is('/') || is('%')) { const o = t[p++][1]; const r = num(un()), a = num(l); l = o === '*' ? a * r : r === 0 ? 0 : o === '/' ? a / r : a % r; } return l; };
+  const un = () => { if (is('-')) { p++; return -num(un()); } return prim(); };
+  const args = () => { const a = []; eat('('); if (!is(')')) { a.push(tern()); while (is(',')) { p++; a.push(tern()); } } eat(')'); return a; };
+  const prim = () => { const k = peek(); if (!k) throw Error('Expression ended early');
+    if (k[0] === 'n' || k[0] === 's') { p++; return k[1]; }
+    if (is('(')) { p++; const v = tern(); eat(')'); return v; }
+    if (k[0] === 'i') { p++; const name = k[1];
+      if (is('(')) { const a = args(); if (name === 'loopindex' || name === 'collectioncount') return 0; const f = FN[name]; if (!f) throw Error('Unknown function ' + name + ' (names are lowercase)'); const r = f(...a.map(x => STRFN.includes(name) ? x : num(x))); return r; }
+      if (is('.')) { p++; const m = peek(); if (!m || m[0] !== 'i') throw Error('Expected a name after "."'); p++; if (is('(')) { args(); return ''; } const ns = vars[name]; if (ns && typeof ns === 'object' && m[1] in ns) return ns[m[1]]; return name === 'User' || name === 'Level' ? '' : 0; }
+      if (name === 'pi') return Math.PI; if (name === 'e') return Math.E; if (name === 'true') return 1; if (name === 'false') return 0;
+      const v = vars[name]; if (v === undefined || (v && typeof v === 'object')) return 0; return typeof v === 'boolean' ? (v ? 1 : 0) : v; }
+    throw Error('Unexpected "' + k[1] + '"'); };
+  const v = tern(); if (p < t.length) throw Error('Unexpected "' + t[p][1] + '"'); return v; };
+const runEx = () => { const r = $('#exr'); let vars; try { vars = JSON.parse($('#exv').value); } catch (e) { r.innerHTML = '<span class="err">Sample variables are not valid JSON</span>'; return; }
+  try { const v = evalExpr($('#ex').value, vars); r.innerHTML = `${esc(typeof v === 'string' ? '"' + v + '"' : str(v))}<small>${typeof v === 'string' ? 'text' : 'number'}</small>`; } catch (e) { r.innerHTML = `<span class="err">${esc(e.message)}</span><small>A parse error makes the game treat the whole thing as plain text</small>`; } };
+const PRE = ['score + tmp_bonus * 2', '"Coins: " & round(Wallet.Coins / 1000) & "K"', 'score >= 5 ? "win" : "lose"', 'random(1, 6)', 'clamp(Wallet.Energy - 40, 0, 100)', 'User.Level + 1', 'tokenat("a,b,c", 1, ",")', 'Peg_Regular_A_01.hits * 10', 'missingVar + 1', '1 & 2 + 3'];
+$('#exp').innerHTML = PRE.map(x => `<button class="chip" type="button">${esc(x)}</button>`).join('');
+$('#exp').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; $('#ex').value = b.textContent; runEx(); });
+$('#ex').addEventListener('input', runEx); $('#exv').addEventListener('input', runEx); runEx();
+
+/* glossary */
+const GL = [['$self / $peer', 'The object that triggered the event / the other object in a collision.'], ['Action', 'In linkage: an op list attached to an object event (OnClick, OnCollide …). In C3: one thing an event does.'], ['Area', 'A themed chapter of the game (Inca, Farm, Cruise) with its own machine, build and attack levels.'], ['Area target', '@area.machine and friends — level ids resolved at load time.'], ['Asset bundle', 'A downloadable Unity package holding prefabs, windows or audio.'], ['Batch', 'One run of an op list with its own context. Every event starts a new batch.'], ['C3 / Construct 3', 'The browser game editor designers use to author levels.'], ['Collection', 'A named runtime list of object ids (AddToCollection).'], ['Command', 'A C# one-shot action (LevelLoadCommand …), created with KCommand.Create.'], ['Converter', 'The tool that turns a C3 project into level/linkage/rules JSON.'], ['Deterministic sim', 'The fixed-point ball physics that makes launches repeatable.'], ['Event sheet', 'C3\'s list of events (conditions + actions). Becomes Actions, Functions and TickEvents.'], ['Family', 'A C3 group of object types. Targetable; Mode_X families control modes.'], ['Fast launch', 'The default boot path on device: parallel login and load, saved write queue, embedded first area.'], ['Function', 'A named op list in linkage Functions (or rules functions).'], ['Instance variable', 'A per-object variable (C3), re-seeded on round reset.'], ['Intro', 'Ops run once after a level is built.'], ['K units', 'Layout coordinates = C3 pixels; world = x × 0.01, −y × 0.01.'], ['LevelContext', 'The live level in C#: objects, progress, collections, plugin state. ActiveLevelContext.Current.'], ['LevelProgress', 'The level\'s variable dictionary, saved to the server (except tmp_).'], ['Linkage', 'The JSON file of behaviour: properties, actions, functions, tick events.'], ['Mode', 'Build / Attack: which Mode_ family objects are visible.'], ['Op', 'One data-driven instruction executed by OpExecutor.'], ['OpExecutor', 'Runs op lists: resolves targets, converts params, handles picks and triggerOnce.'], ['Pick', 'Narrowing a family to some instances for the rest of the batch.'], ['Prefab', 'A Unity object template inside a bundle.'], ['Round', 'One ball launch, closed by RoundEnd.'], ['Rule', 'A condition in the rules file that fires a function.'], ['Service', 'A long-lived C# helper registered with KService.'], ['Signal', 'A broadcast tag that wakes WaitForSignal and SignalListeners.'], ['TickEvents', 'Per-frame event sheet blocks with conditions and modifiers.'], ['tmp_', 'Prefix for scratch variables that are never uploaded.'], ['triggerOnce', 'Fire an op at most once per round per target.']];
+$('#gl').innerHTML = GL.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
+
+/* quiz */
+const QZ = [
+  ['Which file holds the list of objects and their positions?', ['The linkage file', 'The level file (LevelData)', 'The rules file'], 1, 'LevelData has the objects array; linkage has behaviour.'],
+  ['What TargetObjectId should Delay have?', ['"Ball"', '"$self"', '""'], 2, 'Delay needs no object. Pick, loop, audio, variable and function ops also use "".'],
+  ['AddForce has "strength": [7, 10]. What happens?', ['A random strength between 7 and 10', 'The default 100 is used', 'An error stops the level'], 1, 'Strength is a float param and float params ignore int ranges. Write [7.0, 10.0].'],
+  ['A DoMove has no wait or BlocksExecution. The next op…', ['Runs immediately', 'Waits for the tween to finish', 'Is skipped'], 1, 'Tweens block by default. Add "wait": false to continue at once.'],
+  ['VariableAction writes tmp_coins. Is it uploaded to the server?', ['Yes, after 1 second', 'Only at RoundEnd', 'No, never'], 2, 'tmp_ variables skip the upload and the watchers.'],
+  ['In an expression, what does & do?', ['Logical AND', 'Joins text', 'Bitwise AND'], 1, '& concatenates strings, as in C3. There is no and/or.'],
+  ['A PickByComparison matches no instances. What happens to the ops after it?', ['They run on all instances', 'They run with no target', 'The rest of the batch stops'], 2, 'An empty pick aborts the rest of the batch.'],
+  ['In Ball → OnCollide → Pegs, what is $peer?', ['The ball', 'The peg that was hit', 'The bucket'], 1, '$self is the source (Ball), $peer is the destination.'],
+  ['When does ConditionalLevelProgress run its elseOperations?', ['When the condition is false', 'Never', 'On round reset'], 1, 'It is a fire-once watcher; elseOperations are stored but never run. Use Condition for if/else.'],
+  ['An object has family Mode_Attack. The level loads with mode "Build". The object is…', ['Visible', 'Hidden', 'Destroyed'], 1, 'Objects of other modes are deactivated; objects with no Mode_ family always show.'],
+  ['kPosition {x: 720, y: 1480} is which Unity position?', ['(720, 1480)', '(7.2, 14.8)', '(7.2, −14.8)'], 2, 'x × 0.01 and −y × 0.01: C3 y goes down, Unity y goes up.'],
+  ['CallFunction with name "async_RefreshUI"…', ['Waits for the function', 'Runs it fire-and-forget', 'Fails: bad name'], 1, 'Names starting async_ or ending _async run in their own batch.']
+];
+store.qz = store.qz || {};
+const drawQuiz = () => {
+  $('#qz').innerHTML = QZ.map((q, i) => { const a = store.qz[i]; const st = a === undefined ? '' : a === q[2] ? ' ans ok' : ' ans no';
+    return `<fieldset class="q${st}" style="margin:12px 0"><p>${i + 1}. ${esc(q[0])}</p>${q[1].map((o, j) => `<label><input type="radio" name="q${i}" value="${j}" ${a === j ? 'checked' : ''}>${esc(o)}</label>`).join('')}<div class="fb">${a === q[2] ? 'Right. ' : 'Not quite. '}${esc(q[3])}</div></fieldset>`; }).join('');
+  const n = Object.keys(store.qz).length, ok = QZ.filter((q, i) => store.qz[i] === q[2]).length;
+  $('#qs').textContent = n ? `${ok} of ${QZ.length} right · ${n} answered` : `${QZ.length} questions`;
+};
+$('#qz').addEventListener('change', e => { const m = e.target.name?.match(/^q(\d+)$/); if (!m) return; store.qz[m[1]] = +e.target.value; save(); drawQuiz(); });
+$('#qr').onclick = () => { store.qz = {}; save(); drawQuiz(); };
+drawQuiz();
+
+refreshDone(); show();
+}
+</script>
+</body>
+</html>
