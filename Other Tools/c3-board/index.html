@@ -774,7 +774,7 @@ function card(t) {
     <div class="name">${esc(t.name)}</div>
     <div class="foot">${avatar(u, 'sm')}<span class="who">${mine ? 'You' : esc(u.name)}</span>
       <span class="dur${stale ? ' stale' : ''}">${stale ? '⏳ ' : '· '}${since(c.at)}</span>
-      ${c.auto ? '<span class="auto" title="Open in Construct 3 right now (claimed by the browser extension)">C3</span>' : ''}
+      ${c.auto ? (c.via === 'studio' ? '<span class="auto" title="Open in C3 Studio right now (frees itself when they close it)">Studio</span>' : '<span class="auto" title="Open in Construct 3 right now (claimed by the browser extension)">C3</span>') : ''}
       ${mine ? `<span class="done">${icon('check')}Done</span>` : ''}</div></button>`;
 }
 
@@ -843,8 +843,8 @@ function renderActivity() {
   const items = Object.values(S.activity || {}).sort((a, b) => b.at - a.at);
   const b = s => `<b>${esc(s)}</b>`;
   const text = a => ({
-    claim: `${b(a.name)} started ${b(a.tpl)}`,
-    release: `${b(a.name)} finished ${b(a.tpl)}`,
+    claim: `${b(a.name)} started ${b(a.tpl)}${a.via === 'studio' ? ' in C3 Studio' : a.via === 'c3' ? ' in Construct 3' : ''}`,
+    release: `${b(a.name)} finished ${b(a.tpl)}${a.via === 'studio' ? ' in C3 Studio' : ''}`,
     force: `${b(a.name)} freed ${b(a.tpl)}${a.target ? ` from ${esc(a.target)}` : ''}`,
     releaseAll: `${b(a.name)} freed every template`,
     join: `${b(a.name)} joined the board 👋`,

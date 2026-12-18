@@ -62,6 +62,42 @@ from any project. Chrome or Edge: the browser asks once per visit before it may 
 - **Undo last**: copies, renames, unpacks and merges can each be undone until you close C3 Studio. **Activity**
   lists everything that happened.
 
+## Team: who's on which template (Template Board)
+
+C3 Studio is connected to the team's **C3 Template Board** (the same Firebase database as the board and its Chrome
+extension, read from `../../Other Tools/c3-board/config.js`).
+
+- **Who are you?** The first time C3 Studio opens it asks you to pick your name from the board's team (it suggests the
+  name you picked on the board, if this browser has one). It remembers it. Switch person or **Go invisible** from your
+  avatar at the top right, ⌘K, or File / the project menu.
+- **Who else is on this template.** Avatars at the top show everyone with the same template open in C3 Studio, in any
+  copy: LIVE, or anyone's MODIFIED copy (`Template_Ron_C3_Farm_Build` and `Template_C3_Farm_Build` are the same
+  template). A yellow dot means they have unsaved changes. If someone holds the template on the board (from the board,
+  or in Construct 3 through the extension), a chip says so too. The Project Dashboard cards show the same avatars.
+- **Where they are, and what they changed.** On the sheet itself:
+  - a coloured outline and name flag on the event a teammate has selected right now;
+  - a dashed flag ("✎ Ron") on events they changed and haven't saved yet;
+  - a "saved 5 min ago" flag on events they changed in a save (for 12 hours).
+
+  The Studio sheet list shows who is on each sheet.
+- **Notices.** You get a notice when a teammate opens the template, starts changing a sheet, saves (with **See
+  where**), or closes it with unsaved changes. Short drop-outs (a sleeping tab) don't count.
+- **Team panel** (click the avatars, Window → Team, or ⌘K → Team):
+  - the board claim;
+  - each teammate's sheet and event, and their unsaved changes;
+  - the last 20 saves, each with every event it added, changed or deleted, and **Go to** for each (an event they added
+    that your copy doesn't have yet says so);
+  - everyone in C3 Studio, and the whole board.
+- **Board claims, like the extension.** Opening a **LIVE** project claims it on the board ("Studio" badge) and posts
+  "started … in C3 Studio" to the board's activity, which the extension turns into notifications. Closing the project or
+  the tab (or losing the connection) frees it. **Done** frees it while you keep working; **Claim** takes it again.
+  Opening a template someone else holds shows "Aisha is working on this"; when they free it, it becomes yours.
+  **MODIFIED copies never claim.**
+- What is shared: your name, the project name, the sheet and event you're on, and a short line of text per changed
+  event (kept under `board/studio` in the database, the last 30 saves per template). Nothing else from your files.
+- Trying it out: add `?teamarea=studio-test` to the address to use a separate test area. It never claims templates or
+  writes to the board's activity.
+
 ## Everyday comforts
 
 - **Sheet tabs** (Unity layout): sheets you open stay as tabs with an unsaved dot and an error count. Drag to
@@ -279,5 +315,5 @@ every add menu and of the Inspector's Add Action):
 
 ## Files
 
-- `index.html` (page and Studio styles), `app.js` (the editor), `unity.js` + `unity.css` (the Unity layout and skin), `layout.js` + `layout.css` (Layout View), `find.js` + `find.css` (Find window and code navigation), `project.js` (open / save folders, .c3p and .zip, recents, backups, welcome), `ux.js` + `ux.css` (tabs, preferences, text size and the other comforts), `more.js` + `more.css` (change gutter, review changes, scrollbar map, quick fixes, bookmarks, snippets, overview, duplicates, export), `vis.js` + `vis.css` (hover cards, matching names, object colours, trigger icons, focus mode, density and accent), `ws.js` + `ws.css` (Project Dashboard and Update Modified), `ws-merge.js` (the C3 Unpacker and C3 Merge engines it uses), `create.js` + `create.css` (Insert New Object, placing objects in Layout View, the condition / action picker and its catalog).
-- Op docs come from `../Learn/ops.js`, the same file the Konona Game Manual (`C3 Toolkit/Learn`) uses. Keep `Editor` and `Learn` side by side.
+- `index.html` (page and Studio styles), `app.js` (the editor), `unity.js` + `unity.css` (the Unity layout and skin), `layout.js` + `layout.css` (Layout View), `find.js` + `find.css` (Find window and code navigation), `project.js` (open / save folders, .c3p and .zip, recents, backups, welcome), `ux.js` + `ux.css` (tabs, preferences, text size and the other comforts), `more.js` + `more.css` (change gutter, review changes, scrollbar map, quick fixes, bookmarks, snippets, overview, duplicates, export), `vis.js` + `vis.css` (hover cards, matching names, object colours, trigger icons, focus mode, density and accent), `ws.js` + `ws.css` (Project Dashboard and Update Modified), `ws-merge.js` (the C3 Unpacker and C3 Merge engines it uses), `create.js` + `create.css` (Insert New Object, placing objects in Layout View, the condition / action picker and its catalog), `team.js` + `team.css` (Team: who you are, who's on the template, live edits and saves, board claims).
+- Op docs come from `../Learn/ops.js`, the same file the Konona Game Manual (`C3 Toolkit/Learn`) uses. Keep `Editor` and `Learn` side by side, and keep `Other Tools/c3-board` where it is: Team reads its `config.js`.

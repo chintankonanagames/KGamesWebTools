@@ -40,6 +40,7 @@ The badge on the icon shows how many templates you're on. A **?** means you have
 ## How it decides
 
 - It reads the **Construct 3 tab title** (e.g. `*Template_C3_Farm_Machine - Construct 3`) to know which project is open. The `*` for unsaved changes doesn't matter.
+- **C3 Studio** (in `C3 Toolkit/Editor`) claims LIVE projects you open there the same way, and the board marks those claims *Studio*. The extension leaves them alone: C3 Studio frees them itself when you close the project or the tab.
 - It only ever frees **claims it made itself when you opened a project in this browser**. A template you claimed on the web board or with the popup's Claim button stays claimed until you press Done.
 - If Chrome was closed with a project open, the claim is freed the next time Chrome starts. If the computer just sleeps, you stay on it, because the project is still open.
 - If two people open the same free project at the same moment, only one of them gets it. The other sees the popup.

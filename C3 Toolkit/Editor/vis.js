@@ -295,7 +295,7 @@ function toggleFocus(on = !S.focus) {
 { const base = renderSheet; renderSheet = function (...a) { const r = base.apply(this, a); symClear(); hidePeek(); decorate(); focusMark(); return r; }; }
 
 /* ---------- What's New ---------- */
-const VIS_VER = 5;
+const VIS_VER = 6;
 function whatsNew() {
   hidePeek(); closePop();
   let m; const close = () => m.remove();
@@ -303,8 +303,9 @@ function whatsNew() {
     h('div', null, h('b', null, title), h('p', null, text)), btn ? h('button', { class: 'btn sm', onclick: () => { close(); btn[1](); } }, btn[0]) : null);
   m = h('div', { id: 'modal', onclick: e => { if (e.target === m) close(); } },
     h('div', { class: 'mbox wnbox' },
-      h('div', { class: 'wn-hero' }, h('span', { class: 'wn-spark' }, ic('sparkle')), h('div', null, h('h3', null, 'What’s new in C3 Studio'), h('p', null, 'Create objects and events like Construct, and read sheets more clearly.'))),
+      h('div', { class: 'wn-hero' }, h('span', { class: 'wn-spark' }, ic('sparkle')), h('div', null, h('h3', null, 'What’s new in C3 Studio'), h('p', null, 'Work alongside your team, create objects and events like Construct, and read sheets more clearly.'))),
       h('div', { class: 'wn-grid' },
+        item('team', 'hsl(330 65% 55%)', 'Team', 'Pick who you are. See who else has the template open, the event they are on, what they changed (saved or not), and claim LIVE projects on the Template Board.', typeof tmOpenPanel === 'function' ? ['Open', () => tmOpenPanel()] : null),
         item('plus', 'hsl(28 70% 52%)', 'Insert New Object', 'Any plugin (bundle, Sprite, JSON, Text, Touch…) or a copy of an object type, written the way Construct writes it.', S.proj ? ['Insert', () => openInsertObject()] : null),
         item('cube', 'var(--accent)', 'Place objects in Layout View', 'An Objects tab with every type: drag onto the canvas, or right-click → Place Object Here.', S.proj ? ['Open', () => { LVU.ltab = 'objects'; lvSaveU(); openLayoutView(); }] : null),
         item('puzzle', 'var(--when)', 'Any condition or action', 'Pick the object, then the condition or action, then its parameters, like Construct. Unity ops and Call function included.', S.proj ? ['Add event', () => createEventAt()] : null),
@@ -324,7 +325,7 @@ function whatsNew() {
 setTimeout(() => {
   if (+(localStorage.getItem('c3s.seen') || 0) >= VIS_VER) return;
   localStorage.setItem('c3s.seen', String(VIS_VER));
-  toast('New: Insert New Object, place objects in Layout View, add any condition or action', { icon: 'sparkle', action: { label: 'What’s new', fn: whatsNew } });
+  toast('New: Team — see who’s on your template, where they are and what they changed', { icon: 'sparkle', action: { label: 'What’s new', fn: whatsNew } });
 }, 1800);
 
 /* ---------- keys and commands ---------- */

@@ -144,7 +144,7 @@ async function pollActivity(L) {
     const myName = (await B.get(`users/${L.me}/name`)) || '';
     const starts = fresh.map(([, a]) => a).filter(a => a && a.type === 'claim' &&
       (a.by ? a.by !== L.me : a.name !== myName) && Date.now() - a.at < 15 * 60e3);
-    const where = a => (a.via === 'c3' ? 'Opened it in Construct 3' : 'Claimed it on the board');
+    const where = a => (a.via === 'c3' ? 'Opened it in Construct 3' : a.via === 'studio' ? 'Opened it in C3 Studio' : 'Claimed it on the board');
     if (starts.length && L.settings.notifyStarts) {
       if (starts.length > 3) notify(`${starts.length} templates were just claimed`, starts.map(a => `${a.name}: ${a.tpl}`).join('\n'));
       else starts.forEach(a => notify(`${a.name} started on ${a.tpl}`, where(a)));
