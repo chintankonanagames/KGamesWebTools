@@ -3,6 +3,8 @@
 Browser tools for the Konona Games pipeline (Construct 3 → Unity). There's no build step: each tool is plain HTML,
 CSS and JavaScript, so open its `index.html` in Chrome or Edge.
 
+Start at the landing page, [`index.html`](index.html), which links to every tool.
+
 ## C3 Toolkit
 
 | Folder | What it is |
