@@ -233,6 +233,9 @@ async function renderDashboard() {
   w.append(h('div', { class: 'dash' }, dashTop(),
     WS.perm !== 'granted' ? dashReconnect() : WS.scanErr && !sc ? dashError() : !sc ? h('div', { class: 'dloading' }, h('span', { class: 'spin' }), 'Reading ' + WS.root.name + '…') : dashGrid(sc),
     dashOther()));
+  if (WS.perm !== 'granted' || !sc) return;
+  if (WS.stale) { WS.stale = false; wsChanged(); return wsScan(); }   // a project was saved since the last read: read again, then compare
+  if (!MG.pairs && !MG.scanning) setTimeout(mgScan); else dashDiffs();
 }
 function dashTop() {
   const sc = WS.scan;
@@ -269,7 +272,7 @@ function dashGrid(sc) {
     h('button', { class: 'btn3d sm', onclick: () => openWs('unpack') }, ic('zip'), 'Unpack .c3p files'));
   const g = h('div', { class: 'dgrid' },
     h('div', { class: 'dcolh' }, h('i', { class: 'dpill live' }, 'LIVE'), h('span', null, 'Shipped projects'), h('small', null, sc.live.length)),
-    h('div', { class: 'dcolh' }, h('i', { class: 'dpill mod' }, 'MODIFIED'), h('span', null, WS.owner ? 'Your working copies' : 'Working copies'), WS.owner ? h('code', null, `Template_${WS.owner}_…`) : null, h('small', null, sc.mod.length)));
+    h('div', { class: 'dcolh' }, h('i', { class: 'dpill mod' }, 'MODIFIED'), h('span', null, WS.owner ? 'Your working copies' : 'Working copies'), WS.owner ? h('code', null, `Template_${WS.owner}_…`) : null, h('span', { class: 'ddtot' }), h('small', null, sc.mod.length)));
   let area = null;
   for (const r of sc.rows) {
     if (r.area !== area) {
@@ -291,8 +294,50 @@ function dashCard(p) {
       h('small', null, i.err || [wsN(i.sheets, 'sheet'), wsN(i.layouts, 'layout'), i.t ? 'saved ' + ago(i.t) : ''].filter(Boolean).join(' · '))),
     stale ? h('span', { class: 'dtag warn', title: 'LIVE was saved after this copy. Merge shows what differs; Copy again gives you a fresh copy.' }, 'LIVE is newer') : null,
     !live && !p.twin ? h('span', { class: 'dtag', title: p.twinProblem }, 'No LIVE twin') : null,
+    !live && p.twin ? dashDiff(p) : null,
     h('span', { class: 'dgo' }, 'Open', ic('right')),
     h('button', { class: 'dmore', title: 'More', onclick: e => { e.stopPropagation(); cardMenu(e.currentTarget, p); } }, ic('more')));
+}
+{ const base = markSaved; markSaved = function () { const r = base.apply(this, arguments); if (WS.root) WS.stale = true; return r; }; }   // dashboard reads the folder again next time it shows
+/* ---------- how far each MODIFIED copy is from its LIVE project (the Merge tool's comparison) ---------- */
+const DIFF_KINDS = [['added', '+', 'added'], ['changed', '~', 'changed'], ['moved', '↕', 'moved'], ['removed', '−', 'removed']];
+function diffCounts(changes) { const n = { added: 0, changed: 0, moved: 0, removed: 0 }; for (const c of changes) n[c.kind]++; return n; }
+function diffWhere(changes) {   // "Event sheet Main: 4" lines, biggest first
+  const by = new Map();
+  for (const c of changes) {
+    const [area] = C3M.areaOf(c.file), name = c.file === 'project.c3proj' ? '' : c.file.split('/').pop().replace(/\.(json|c3proj)$/i, '');
+    const k = name ? `${area} ${name}` : area; by.set(k, (by.get(k) || 0) + 1);
+  }
+  return [...by].sort((a, b) => b[1] - a[1]);
+}
+function dashDiff(p) { const el = h('span', { class: 'ddiff', 'data-key': p.path }); paintDiff(el, p); return el; }
+function paintDiff(el, p) {
+  const pair = (MG.pairs || []).find(x => x.key === p.path);
+  el.className = 'ddiff'; el.onclick = null; el.removeAttribute('title'); el.removeAttribute('role'); el.tabIndex = -1;
+  if (pair && pair.problem && !pair.changes) { el.classList.add('bad'); el.title = 'Couldn’t compare with LIVE: ' + pair.problem; return fill(el, ic('alert'), 'Couldn’t compare'); }
+  if (!pair || !pair.changes) { el.classList.add('wait'); el.title = 'Comparing with ' + p.twin.name + ' in LIVE…'; return fill(el, h('span', { class: 'spin' }), 'Comparing…'); }
+  const n = pair.changes.length;
+  el.setAttribute('role', 'button'); el.tabIndex = 0;
+  el.onclick = e => { e.stopPropagation(); openWs('merge', p); };
+  el.onkeydown = e => { if (e.key === 'Enter') { e.stopPropagation(); openWs('merge', p); } };
+  if (!n) { el.classList.add('zero'); el.title = 'Exactly the same as ' + p.twin.name + ' in LIVE'; return fill(el, ic('check'), h('span', { class: 'ddw' }, 'Same as LIVE')); }
+  const k = diffCounts(pair.changes), where = diffWhere(pair.changes);
+  el.classList.add('has');
+  el.title = `${wsN(n, 'change')} from ${p.twin.name} in LIVE\n` + DIFF_KINDS.filter(([id]) => k[id]).map(([id, , w]) => `${k[id]} ${w}`).join(' · ') +
+    '\n\n' + where.slice(0, 8).map(([w, c]) => `${w}: ${c}`).join('\n') + (where.length > 8 ? `\n…and ${where.length - 8} more places` : '') + '\n\nClick to see them in Merge';
+  fill(el, h('b', null, n), h('span', { class: 'ddw' }, n === 1 ? 'change' : 'changes'),
+    h('span', { class: 'ddk' }, DIFF_KINDS.filter(([id]) => k[id]).map(([id, sym]) => h('i', { class: id }, sym + k[id]))));
+}
+function dashDiffs() {   // repaint the chips in place while the comparison runs
+  if (S.proj || !$('.dash')) return;
+  const sc = WS.scan; if (!sc) return;
+  for (const el of document.querySelectorAll('.dash .ddiff[data-key]')) { const p = sc.mod.find(m => m.path === el.dataset.key); if (p && p.twin) paintDiff(el, p); }
+  const tot = $('.dash .ddtot'); if (!tot) return;
+  const pairs = (MG.pairs || []).filter(x => x.changes), all = pairs.reduce((a, x) => a + x.changes.length, 0), differ = pairs.filter(x => x.changes.length).length;
+  tot.className = 'ddtot' + (MG.scanning ? ' wait' : all ? ' has' : pairs.length ? ' zero' : '');
+  tot.title = MG.scanning ? 'Comparing each MODIFIED copy with its LIVE project…' : all ? `${wsN(differ, 'copy', 'copies')} differ from LIVE — open Merge to review` : '';
+  tot.onclick = all && !MG.scanning ? () => openWs('merge') : null;
+  fill(tot, MG.scanning ? [h('span', { class: 'spin' }), 'Comparing…'] : all ? `${wsN(all, 'change')} vs LIVE` : pairs.length ? 'All match LIVE' : '');
 }
 function cardMenu(anchor, p) {
   const live = p.side === 'live';
@@ -733,13 +778,14 @@ async function mgScan() {
   if (MG.scanning || !WS.scan) return;
   const curKey = MG.cur && MG.cur.key;
   MG.pairs = WS.scan.mod.map(m => ({ key: m.path, mod: m, live: m.twin, problem: m.twin ? '' : m.twinProblem, changes: null }));
-  MG.cur = null; MG.scanning = true; wsRender();
+  MG.cur = null; MG.scanning = true; wsRender(); dashDiffs();
   for (const p of MG.pairs.filter(p => p.live)) {
     try { await C3M.comparePair(p, MG.sel); } catch (e) { p.problem = e.message; wsLog(`${p.mod.name}: ${e.message}`, 'bad'); }
     if (!MG.cur && (p.key === MG.want || (!MG.want && p.key === curKey))) { MG.cur = p; MG.want = null; if (WS.tab === 'merge') wsRender(); }
     else mgDrawPairs();
+    dashDiffs();
   }
-  MG.scanning = false;
+  MG.scanning = false; dashDiffs();
   if (!MG.cur) MG.cur = MG.pairs.find(p => p.changes && p.changes.length) || null;
   wsRender();
 }

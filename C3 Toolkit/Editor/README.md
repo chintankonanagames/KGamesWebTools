@@ -42,7 +42,11 @@ home screen's **Set up your Project Dashboard** card, or drop that folder on the
 from then on the home screen is a dashboard: every project in a LIVE column and a MODIFIED column, grouped by area
 (Cruise, Farm, Inca…), each MODIFIED copy on the same row as the LIVE project it came from. Click a card to open
 that project; it saves straight back into its folder. A missing copy shows a **Make a MODIFIED copy** slot, and
-**LIVE is newer** marks a copy whose LIVE project was saved after it. **File → Project Dashboard** gets back to it
+**LIVE is newer** marks a copy whose LIVE project was saved after it. Every MODIFIED card counts how far it is from
+its LIVE project, the same comparison Merge uses: **5 changes** with `+` added, `~` changed, `↕` moved and `−` removed,
+or a green **Same as LIVE**. Hover the count to see which sheets and layouts they are in; click it to review them in
+Merge. The MODIFIED column header adds them all up. The counts refresh after you save a project and on **Rescan**
+(press it after saving in Construct 3 itself). **File → Project Dashboard** gets back to it
 from any project. Chrome or Edge: the browser asks once per visit before it may read the folder again.
 
 **Update Modified** (the dashboard's main button) does the work of the C3 Unpacker and C3 Merge tools:

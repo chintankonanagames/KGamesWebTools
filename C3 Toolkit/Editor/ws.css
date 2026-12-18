@@ -273,3 +273,31 @@ input[type=checkbox]{accent-color:var(--accent)}
 :root[data-skin=unity] .mggh,:root[data-skin=unity] .uphead,:root[data-skin=unity] .wsdb,:root[data-skin=unity] .wsprefix{background:var(--u-head,var(--bg2))}
 :root[data-skin=unity] .mgpair.on,:root[data-skin=unity] .wsinp:focus{border-color:var(--u-focus,var(--accent));box-shadow:none}
 :root[data-skin=unity] .wsfoot{background:color-mix(in srgb,var(--u-panel,var(--surface)) 92%,transparent)}
+
+/* ---------- LIVE ↔ MODIFIED change counts on the dashboard ---------- */
+.ddiff{display:inline-flex;align-items:center;gap:6px;flex:none;height:28px;padding:0 10px 0 9px;border-radius:999px;font:650 12px var(--sans);white-space:nowrap;background:var(--bg2);color:var(--mute);border:1px solid transparent;transition:background .12s,border-color .12s,transform .12s}
+.ddiff svg{width:14px;height:14px}
+.ddiff .spin{width:11px;height:11px;border-width:2px}
+.ddiff.wait{color:var(--faint)}
+.ddiff.zero{background:var(--okbg);color:var(--ok);cursor:pointer}
+.ddiff.bad{background:var(--warnbg);color:var(--warn)}
+.ddiff.has{cursor:pointer;background:var(--accentbg);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
+.ddiff.has b{font:800 14px var(--sans);letter-spacing:-.02em}
+.ddiff.has:hover,.ddiff.zero:hover,.ddiff:focus-visible{transform:translateY(-1px);border-color:currentColor;outline:none}
+.ddk{display:inline-flex;gap:3px;margin-left:2px}
+.ddk i{font:750 10.5px var(--mono);font-style:normal;padding:2px 5px;border-radius:6px;background:var(--surface)}
+.ddk i.added{color:var(--ok)}
+.ddk i.changed{color:var(--accent)}
+.ddk i.moved{color:var(--mute)}
+.ddk i.removed{color:var(--err)}
+.ddtot{flex:none;font:650 11.5px var(--sans);padding:3px 9px;border-radius:999px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.ddtot:empty{display:none}
+.ddtot .spin{width:10px;height:10px;border-width:2px}
+.ddtot.wait{color:var(--faint);background:var(--bg2)}
+.ddtot.has{color:var(--accent);background:var(--accentbg);cursor:pointer}
+.ddtot.has:hover{text-decoration:underline}
+.ddtot.zero{color:var(--ok);background:var(--okbg)}
+@media (max-width:1180px) and (min-width:861px){.ddw{display:none}}
+:root[data-skin=unity] .ddiff,:root[data-skin=unity] .ddtot{border-radius:5px}
+:root[data-skin=unity] .ddk i{border-radius:3px}
+.dcolh:has(.ddtot:not(:empty)) code{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
